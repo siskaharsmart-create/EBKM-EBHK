@@ -1,0 +1,2430 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>e-BKM & e-BHK Digital | PT Mitrakarya Agroindo - Sulin Estate (SLNE)</title>
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- SheetJS (XLSX) CDN -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <!-- Phosphor Icons CDN -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        brown: {
+                            950: '#271713',
+                            900: '#3E2723',
+                            800: '#4E342E',
+                            700: '#5D4037',
+                            600: '#6D4C41',
+                            500: '#795548',
+                            400: '#8D6E63',
+                            300: '#A1887F',
+                            200: '#D7CCC8',
+                            100: '#EFEBE9',
+                            50: '#F8F5F1',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Pengaturan Scroll & Viewport 100dvh */
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            background-color: #F8F5F1;
+            color: #3E2723;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Layar utama terkunci 1 layar penuh tanpa vertical scroll */
+        body.home-locked {
+            height: 100dvh;
+            overflow: hidden;
+        }
+
+        /* Sub-halaman dapat di-scroll dengan nyaman */
+        body.subview-scroll {
+            min-height: 100dvh;
+            height: auto;
+            overflow-y: auto;
+        }
+
+        /* Custom Scrollbar bertema Coklat */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #EFEBE9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #A1887F;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #795548;
+        }
+
+        .fade-view {
+            animation: fadeSlide 0.2s ease-out forwards;
+        }
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Gaya Cetak PDF Resmi */
+        @media print {
+            body, body.home-locked, body.subview-scroll {
+                height: auto !important;
+                overflow: visible !important;
+                background-color: #ffffff !important;
+                color: #000000 !important;
+                padding-bottom: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only {
+                display: block !important;
+            }
+            .print-area {
+                box-shadow: none !important;
+                border: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+                width: 100% !important;
+            }
+            table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+                font-size: 9.5pt !important;
+            }
+            th, td {
+                border: 1px solid #333333 !important;
+                padding: 5px 7px !important;
+                color: #000000 !important;
+            }
+            th {
+                background-color: #EFEBE9 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body class="home-locked flex flex-col">
+
+    <!-- Toast Notifikasi Melayang -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 no-print pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL KUSTOM (KONFIRMASI / ALASAN REVISI / PANDUAN)                   -->
+    <!-- ===================================================================== -->
+    <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-brown-950/60 backdrop-blur-xs p-4 no-print">
+        <div class="bg-white rounded-3xl shadow-2xl border border-brown-200 max-w-md w-full overflow-hidden">
+            <div class="bg-[#3E2723] text-white px-5 py-3.5 flex items-center justify-between">
+                <h3 id="modal-title" class="font-bold text-sm sm:text-base">Konfirmasi</h3>
+                <button type="button" onclick="closeModal()" class="text-brown-200 hover:text-white p-1 transition">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+            <div class="p-5">
+                <div id="modal-message" class="text-brown-900 text-xs sm:text-sm leading-relaxed mb-4"></div>
+                <div id="modal-input-container" class="hidden mb-4">
+                    <label for="modal-input" class="block text-xs font-bold uppercase tracking-wider text-brown-700 mb-1.5">Alasan / Catatan Revisi:</label>
+                    <textarea id="modal-input" rows="3" class="w-full rounded-xl border border-brown-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brown-700" placeholder="Tuliskan detail revisi blok, HK, jumlah pekerja, atau hasil kerja..."></textarea>
+                </div>
+                <div class="flex justify-end gap-2.5 mt-4">
+                    <button id="modal-cancel-btn" type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-brown-300 text-brown-800 text-xs sm:text-sm font-bold hover:bg-brown-100 transition">Batal</button>
+                    <button id="modal-confirm-btn" type="button" class="px-5 py-2 rounded-xl bg-[#3E2723] text-white text-xs sm:text-sm font-bold hover:bg-[#5D4037] shadow-sm transition">Ya, Lanjutkan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL FILTER TANGGAL & DIVISI AKTIF DARI PIL HEADER                   -->
+    <!-- ===================================================================== -->
+    <div id="context-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-brown-950/60 backdrop-blur-xs p-4 no-print">
+        <div class="bg-white rounded-3xl shadow-2xl border border-brown-200 max-w-sm w-full overflow-hidden">
+            <div class="bg-gradient-to-r from-[#3E2723] to-[#5D4037] text-white px-5 py-3.5 flex items-center justify-between">
+                <h3 class="font-bold text-sm flex items-center gap-2">
+                    <i class="ph-bold ph-calendar-blank"></i>
+                    <span>Pilih Tanggal &amp; Divisi Aktif</span>
+                </h3>
+                <button type="button" onclick="closeContextModal()" class="text-brown-200 hover:text-white p-1">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div>
+                    <label for="ctx-date-input" class="block text-xs font-bold uppercase tracking-wider text-brown-700 mb-1.5">Tanggal Operasional</label>
+                    <input type="date" id="ctx-date-input" class="w-full rounded-xl border border-brown-300 bg-brown-50 px-3.5 py-2.5 text-sm font-bold text-brown-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brown-700">
+                </div>
+                <div>
+                    <label for="ctx-divisi-input" class="block text-xs font-bold uppercase tracking-wider text-brown-700 mb-1.5">Divisi Aktif</label>
+                    <select id="ctx-divisi-input" class="w-full rounded-xl border border-brown-300 bg-brown-50 px-3.5 py-2.5 text-sm font-bold text-brown-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brown-700">
+                        <option value="ALL">Semua Divisi (Divisi 1 - 4)</option>
+                        <option value="Divisi 1">Divisi 1</option>
+                        <option value="Divisi 2">Divisi 2</option>
+                        <option value="Divisi 3">Divisi 3</option>
+                        <option value="Divisi 4">Divisi 4</option>
+                    </select>
+                </div>
+                <div class="flex gap-2.5 pt-2">
+                    <button type="button" onclick="resetActiveContext()" class="flex-1 py-2.5 rounded-xl border border-brown-300 text-brown-800 text-xs font-bold hover:bg-brown-100 transition">Hari Ini</button>
+                    <button type="button" onclick="applyActiveContext()" class="flex-1 py-2.5 rounded-xl bg-[#3E2723] text-white text-xs font-bold hover:bg-[#5D4037] transition">Terapkan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL TARIK & VERIFIKASI BKM SUBMITTED MENJADI DATA SAH BHK           -->
+    <!-- ===================================================================== -->
+    <div id="pull-bkm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-brown-950/60 backdrop-blur-xs p-4 no-print">
+        <div class="bg-white rounded-3xl shadow-2xl border border-brown-200 max-w-2xl w-full overflow-hidden max-h-[85dvh] flex flex-col">
+            <div class="bg-gradient-to-r from-emerald-900 to-emerald-800 text-white px-5 py-3.5 flex items-center justify-between shrink-0">
+                <div>
+                    <h3 class="font-extrabold text-sm sm:text-base flex items-center gap-2">
+                        <i class="ph-bold ph-git-pull-request"></i>
+                        <span>Tarik Kiriman BKM Submitted ke BHK</span>
+                    </h3>
+                    <p class="text-[11px] text-emerald-100">Verifikasi laporan Mandor (BKM) menjadi pembukuan sah Buku Harian Kebun (BHK).</p>
+                </div>
+                <button type="button" onclick="closePullBkmModal()" class="text-emerald-100 hover:text-white p-1">
+                    <i class="ph-bold ph-x text-lg"></i>
+                </button>
+            </div>
+            <div class="p-3.5 bg-emerald-50 border-b border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-2">
+                    <label for="pull-krani-input" class="text-xs font-bold text-emerald-950 whitespace-nowrap">Nama Krani Verifikator:</label>
+                    <input type="text" id="pull-krani-input" placeholder="Misal: Krani Rina" class="rounded-xl border border-emerald-300 bg-white px-3 py-1.5 text-xs font-semibold text-brown-900 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                </div>
+                <button type="button" onclick="approveAllSubmittedBkm()" class="px-3.5 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-extrabold transition cursor-pointer">
+                    Sahkan Semua (<span id="pull-modal-count">0</span>)
+                </button>
+            </div>
+            <div id="pull-bkm-list" class="p-4 overflow-y-auto space-y-2.5 flex-grow">
+                <!-- Diisi oleh JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- KOP SURAT RESMI KHUSUS CETAK PDF                                      -->
+    <!-- ===================================================================== -->
+    <div id="print-header" class="hidden print-only mb-5 border-b-2 border-black pb-3">
+        <div class="flex justify-between items-end">
+            <div>
+                <h1 class="text-lg font-extrabold uppercase tracking-wide">PT MITRAKARYA AGROINDO &mdash; SULIN ESTATE (SLNE)</h1>
+                <h2 id="print-doc-title" class="text-sm font-bold mt-0.5">BUKU KERJA MANDOR (BKM) &amp; BUKU HARIAN KEBUN (BHK)</h2>
+                <p id="print-doc-subtitle" class="text-xs text-gray-700 mt-0.5">Periode: Semua Data</p>
+            </div>
+            <div class="text-right text-xs">
+                <p class="font-semibold">Sistem Administrasi Kebun Digital</p>
+                <p id="print-timestamp">Dicetak: -</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- LAYAR UTAMA (BERANDA) - FULL 1 LAYAR PENUH (100dvh) TANPA SCROLL      -->
+    <!-- ===================================================================== -->
+    <section id="view-home" class="app-view h-[calc(100dvh-60px)] flex flex-col justify-between overflow-hidden select-none">
+
+        <!-- 1. HEADER LENGKUNG COKLAT TUA -->
+        <header class="bg-gradient-to-b from-[#3E2723] via-[#4E342E] to-[#5D4037] text-white pt-3 pb-14 px-4 rounded-b-[28px] shadow-md shrink-0">
+            <div class="max-w-2xl mx-auto">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight text-white">
+                            e-BKM &amp; e-BHK Digital
+                        </h1>
+                        <p class="text-[11px] sm:text-xs text-amber-100/90 font-medium">
+                            PT Mitrakarya Agroindo &bull; Sulin Estate (SLNE)
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="openValidationFiltered('Submitted')" title="Notifikasi Validasi" class="relative w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 flex items-center justify-center transition cursor-pointer">
+                            <i class="ph-bold ph-bell text-base text-white"></i>
+                            <span id="badge-bell-pending" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-400 text-[#3E2723] text-[10px] font-extrabold flex items-center justify-center">0</span>
+                        </button>
+                        <button type="button" onclick="showGuideModal()" title="Panduan Singkat" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/20 flex items-center justify-center transition cursor-pointer">
+                            <i class="ph-bold ph-info text-base text-white"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tombol Pil Cepat Tanggal Aktif & Divisi -->
+                <div class="mt-2.5 flex justify-center">
+                    <button type="button" onclick="openContextModal()" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#EFEBE9] hover:bg-white text-[#3E2723] text-[11px] sm:text-xs font-extrabold shadow-xs transition cursor-pointer">
+                        <i class="ph-fill ph-calendar-check text-amber-700 text-sm"></i>
+                        <span id="home-pill-label">Memuat Tanggal... &bull; Semua Divisi</span>
+                        <i class="ph-bold ph-caret-down text-[10px] text-brown-600"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- AREA TENGAH BERANDA (MENGISI SISA TINGGI LAYAR SECARA PRESISI TANPA SCROLL) -->
+        <div class="max-w-2xl w-full mx-auto px-3.5 sm:px-5 -mt-11 flex-grow flex flex-col justify-evenly pb-2 min-h-0">
+
+            <!-- 2. KARTU MENU UTAMA MENGAMBANG (GRID 2x4 IKON BULAT BERWARNA) -->
+            <div class="bg-white rounded-2xl shadow-md border border-brown-200/90 px-3 py-3.5 sm:px-5 sm:py-4 shrink-0">
+                <div class="grid grid-cols-4 gap-y-3 gap-x-1.5 sm:gap-x-3 text-center">
+
+                    <!-- 1) Input BKM (Mandor) -->
+                    <button type="button" onclick="openBkmFormPreset('')" class="group flex flex-col items-center focus:outline-none cursor-pointer">
+                        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-amber-600 to-[#3E2723] text-white flex items-center justify-center shadow-sm group-active:scale-95 transition-transform">
+                            <i class="ph-fill ph-clipboard-text text-xl sm:text-2xl"></i>
+                        </div>
+                        <span class="mt-1.5 text-[10px] sm:text-xs font-extrabold text-brown-900 leading-tight">Input BKM</span>
+                        <span class="text-[9px] font-semibold text-amber-800 leading-none mt-0.5">Mandor</span>
+                    </button>
+
+                    <!-- 2) Input BHK (Krani Divisi) -->
+                    <button type="button" onclick="openBhkFormPreset()" class="group flex flex-col items-center focus:outline-none cursor-pointer">
+                        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-emerald-600 to-emerald-900 text-white flex items-center justify-center shadow-sm group-active:scale-95 transition-transform">
+                            <i class="ph-fill ph-book-open-text text-xl sm:text-2xl"></i>
+                        </div>
+                        <span class="mt-1.5 text-[10px] sm:text-xs font-extrabold text-brown-900 leading-tight">Input BHK</span>
+                        <span class="text-[9px] font-semibold text-emerald-800 leading-none mt-0.5">Krani Divisi</span>
+                    </button>
+
+                    <!-- 3) Data & Validasi -->
+                    <button type="button" onclick="navigateTo('data-validasi')" class="group relative flex flex-col items-center focus:outline-none cursor-pointer">
+                        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-sky-600 to-teal-800 text-white flex items-center justify-center shadow-sm group-active:scale-95 transition-transform">
+                            <i class="ph-fill ph-seal-check text-xl sm:text-2xl"></i>
+                        </div>
+                        <span id="badge-grid-pending" class="hidden absolute -top-0.5 right-2 sm:right-5 min-w-[16px] h-4 px-1 rounded-full bg-amber-500 text-white text-[9px] font-extrabold flex items-center justify-center border border-white">0</span>
+                        <span class="mt-1.5 text-[10px] sm:text-xs font-bold text-brown-900 leading-tight">Data &amp; Validasi</span>
+                        <span class="text-[9px] font-medium text-brown-500 leading-none mt-0.5">BKM &amp; BHK</span>
+                    </button>
+
+                    <!-- 4) Draft & Revisi -->
+                    <button type="button" onclick="openDraftRevisiList()" class="group relative flex flex-col items-center focus:outline-none cursor-pointer">
+                        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-rose-500 to-red-700 text-white flex items-center justify-center shadow-sm group-active:scale-95 transition-transform">
+                            <i class="ph-fill ph-warning-circle text-xl sm:text-2xl"></i>
+                        </div>
+                        <span id="badge-grid-revisi" class="hidden absolute -top-0.5 right-2 sm:right-5 min-w-[16px] h-4 px-1 rounded-full bg-brown-900 text-white text-[9px] font-extrabold flex items-center justify-center border border-white">0</span>
+                        <span class="mt-1.5 text-[10px] sm:text-xs font-bold text-brown-900 leading-tight">Draft &amp; Revisi</span>
+                        <span class="text-[9px] font-medium text-brown-500 leading-none mt-0.5">Antrean</span>
+                    </button>
+
+                    <!-- 5) Panen TBS (BKM Cepat) -->
+                    <button type="button" onclick="openBkmFormPreset('Panen TBS')" class="group flex flex-col items-center focus:outline-none cursor-pointer">
+                        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-amber-500 to-orange-600 text-white flex items-center justify-center shadow-sm group-active:scale-95 transition-transform">
+                            <i class="ph-fill ph-tree-palm text-xl sm:text-2xl"></i>
+                        </div>
+                        <span class="mt-1.5 text-[10px] sm:text-xs font-bold text-brown-900 leading-tight">Panen TBS</span>
+                        <span class="text-[9px] font-medium text-brown-500 leading-none mt-0.5">BKM Cepat</span>
+                    </button>
+
+                    <!-- 6) Rawat & Semprot (BKM Cepat) -->
+                    <button type="button" onclick="openBkmFormPreset('Semprot Gulma/Chemist')" class="group flex flex-col items-center focus:outline-none cursor-pointer">
+                        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-lime-600 to-green-700 text-white flex items-center justify-center shadow-sm group-active:scale-95 transition-transform">
+                            <i class="ph-fill ph-plant text-xl sm:text-2xl"></i>
+                        </div>
+                        <span class="mt-1.5 text-[10px] sm:text-xs font-bold text-brown-900 leading-tight">Rawat &amp; Semprot</span>
+                        <span class="text-[9px] font-medium text-brown-500 leading-none mt-0.5">BKM Cepat</span>
+                    </button>
+
+                    <!-- 7) Rekap Divisi -->
+                    <button type="button" onclick="navigateTo('rekap-divisi')" class="group flex flex-col items-center focus:outline-none cursor-pointer">
+                        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-indigo-600 to-purple-800 text-white flex items-center justify-center shadow-sm group-active:scale-95 transition-transform">
+                            <i class="ph-fill ph-chart-bar text-xl sm:text-2xl"></i>
+                        </div>
+                        <span class="mt-1.5 text-[10px] sm:text-xs font-bold text-brown-900 leading-tight">Rekap Divisi</span>
+                        <span class="text-[9px] font-medium text-brown-500 leading-none mt-0.5">Divisi 1&ndash;4</span>
+                    </button>
+
+                    <!-- 8) Ekspor & PDF -->
+                    <button type="button" onclick="navigateTo('ekspor-pdf')" class="group flex flex-col items-center focus:outline-none cursor-pointer">
+                        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-gradient-to-br from-[#795548] to-[#3E2723] text-white flex items-center justify-center shadow-sm group-active:scale-95 transition-transform">
+                            <i class="ph-fill ph-file-xls text-xl sm:text-2xl"></i>
+                        </div>
+                        <span class="mt-1.5 text-[10px] sm:text-xs font-bold text-brown-900 leading-tight">Ekspor &amp; PDF</span>
+                        <span class="text-[9px] font-medium text-brown-500 leading-none mt-0.5">3 Sheet Excel</span>
+                    </button>
+
+                </div>
+            </div>
+
+            <!-- 3. KOLOM PENCARIAN CEPAT BERBENTUK KAPSUL -->
+            <form onsubmit="submitQuickSearch(event)" class="shrink-0">
+                <div class="bg-white rounded-full shadow-xs border border-brown-200 px-3.5 py-2 flex items-center gap-2.5 focus-within:ring-2 focus-within:ring-brown-600 transition">
+                    <i class="ph-bold ph-magnifying-glass text-brown-500 text-base shrink-0"></i>
+                    <input type="text" id="home-search-input" placeholder="Cari mandor, krani, blok (mis. A04), atau pekerjaan..." class="w-full bg-transparent text-xs sm:text-sm text-brown-900 placeholder-brown-400 focus:outline-none">
+                    <button type="submit" class="px-3 py-1 rounded-full bg-[#3E2723] hover:bg-[#5D4037] text-white text-[11px] font-bold transition shrink-0 cursor-pointer">
+                        Cari
+                    </button>
+                </div>
+            </form>
+
+            <!-- 4. RINGKASAN STATUS REAL-TIME 4 KOTAK RINGKAS -->
+            <div class="shrink-0 space-y-1.5">
+                <div class="flex items-center justify-between px-0.5">
+                    <span class="text-[11px] sm:text-xs font-extrabold text-brown-900 uppercase tracking-wide">Ringkasan Operasional SLNE</span>
+                    <button type="button" onclick="openPullBkmModal()" class="text-[11px] font-extrabold text-emerald-800 hover:underline flex items-center gap-1 cursor-pointer">
+                        <i class="ph-bold ph-git-pull-request"></i>
+                        <span>Sahkan BKM (<span id="home-quick-pull-count">0</span>)</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-4 gap-2">
+                    <!-- Kotak 1: Data BKM -->
+                    <button type="button" onclick="openValidationBySource('BKM')" class="bg-white hover:bg-amber-50/70 border border-brown-200 rounded-2xl p-2.5 text-center shadow-2xs transition cursor-pointer">
+                        <div class="text-[10px] font-bold text-amber-800">Data BKM</div>
+                        <div id="stat-home-bkm" class="text-lg sm:text-xl font-extrabold text-[#3E2723] leading-tight mt-0.5">0</div>
+                        <div class="text-[9px] text-brown-500">Mandor</div>
+                    </button>
+
+                    <!-- Kotak 2: Data BHK -->
+                    <button type="button" onclick="openValidationBySource('BHK')" class="bg-white hover:bg-emerald-50/70 border border-brown-200 rounded-2xl p-2.5 text-center shadow-2xs transition cursor-pointer">
+                        <div class="text-[10px] font-bold text-emerald-800">Data BHK</div>
+                        <div id="stat-home-bhk" class="text-lg sm:text-xl font-extrabold text-emerald-900 leading-tight mt-0.5">0</div>
+                        <div class="text-[9px] text-brown-500">Krani Divisi</div>
+                    </button>
+
+                    <!-- Kotak 3: Total HK -->
+                    <button type="button" onclick="navigateTo('rekap-divisi')" class="bg-gradient-to-br from-[#3E2723] to-[#5D4037] text-white rounded-2xl p-2.5 text-center shadow-2xs transition cursor-pointer">
+                        <div class="text-[10px] font-bold text-amber-200">Total HK</div>
+                        <div id="stat-home-hk" class="text-lg sm:text-xl font-extrabold text-white leading-tight mt-0.5">0.0</div>
+                        <div class="text-[9px] text-amber-100/80">Hari Ini</div>
+                    </button>
+
+                    <!-- Kotak 4: Perlu Validasi/Revisi -->
+                    <button type="button" onclick="openValidationFiltered('PENDING_OR_REVISI')" class="bg-white hover:bg-rose-50/70 border border-brown-200 rounded-2xl p-2.5 text-center shadow-2xs transition cursor-pointer">
+                        <div class="text-[10px] font-bold text-rose-700">Validasi/Rev</div>
+                        <div id="stat-home-pending" class="text-lg sm:text-xl font-extrabold text-rose-800 leading-tight mt-0.5">0</div>
+                        <div class="text-[9px] text-brown-500">Antrean</div>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- KONTEN SUB-HALAMAN (DAPAT DI-SCROLL NYAMAN)                           -->
+    <!-- ===================================================================== -->
+    <main id="subview-wrapper" class="hidden flex-grow w-full pb-24 print-area">
+
+        <!-- ================================================================= -->
+        <!-- SUB-HALAMAN 1: INPUT BKM (KHUSUS MANDOR)                          -->
+        <!-- ================================================================= -->
+        <section id="view-input-bkm" class="app-view hidden fade-view max-w-5xl mx-auto px-4 sm:px-6 pt-4 space-y-5">
+            <!-- Header Modul BKM -->
+            <div class="flex items-center justify-between bg-gradient-to-r from-[#3E2723] via-[#4E342E] to-[#795548] text-white px-4 py-3 rounded-2xl shadow-sm">
+                <div class="flex items-center gap-2.5">
+                    <button type="button" onclick="navigateTo('home')" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center transition cursor-pointer">
+                        <i class="ph-bold ph-arrow-left text-lg"></i>
+                    </button>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded bg-amber-300 text-[#3E2723] text-[10px] font-extrabold">MODUL BKM</span>
+                            <h2 class="text-sm sm:text-base font-extrabold">Input Buku Kerja Mandor</h2>
+                        </div>
+                        <p class="text-[11px] text-amber-100">Pencatatan Lapangan Mandor &bull; Sulin Estate (SLNE)</p>
+                    </div>
+                </div>
+                <button type="button" onclick="openBhkFormPreset()" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold transition">
+                    Ke Input BHK &rarr;
+                </button>
+            </div>
+
+            <!-- Form Penginputan BKM -->
+            <div class="bg-white rounded-2xl shadow-sm border-2 border-amber-200 overflow-hidden">
+                <div class="bg-[#EFEBE9] border-b border-brown-200 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h3 id="bkm-form-heading" class="text-base sm:text-lg font-extrabold text-[#3E2723] flex items-center gap-2">
+                            <i class="ph-fill ph-clipboard-text text-amber-700"></i>
+                            <span>Formulir Buku Kerja Mandor (BKM)</span>
+                        </h3>
+                        <p class="text-xs text-brown-700">Isi realisasi kerja harian kemandoran sebelum dikirim ke Krani Divisi (BHK).</p>
+                    </div>
+                    <div id="bkm-edit-badge" class="hidden items-center gap-2 bg-amber-200 border border-amber-400 text-amber-950 px-3 py-1 rounded-xl text-xs font-bold">
+                        <span>Mode Edit BKM</span>
+                        <button type="button" onclick="resetBkmForm()" class="underline">Batal</button>
+                    </div>
+                </div>
+
+                <form id="bkm-form" class="p-5 sm:p-6 space-y-4">
+                    <input type="hidden" id="bkm-id" value="">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div>
+                            <label for="bkm-tanggal" class="block text-xs font-bold uppercase tracking-wider text-brown-700 mb-1">Tanggal <span class="text-red-600">*</span></label>
+                            <input type="date" id="bkm-tanggal" required class="w-full rounded-xl border border-brown-300 bg-[#F8F5F1] px-3.5 py-2.5 text-sm font-medium text-brown-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brown-700">
+                        </div>
+
+                        <div>
+                            <label for="bkm-divisi" class="block text-xs font-bold uppercase tracking-wider text-brown-700 mb-1">Divisi <span class="text-red-600">*</span></label>
+                            <select id="bkm-divisi" required class="w-full rounded-xl border border-brown-300 bg-[#F8F5F1] px-3.5 py-2.5 text-sm font-medium text-brown-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brown-700">
+                                <option value="Divisi 1">Divisi 1</option>
+                                <option value="Divisi 2">Divisi 2</option>
+                                <option value="Divisi 3">Divisi 3</option>
+                                <option value="Divisi 4">Divisi 4</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="bkm-blok" class="block text-xs font-bold uppercase tracking-wider text-brown-700 mb-1">Blok <span class="text-red-600">*</span></label>
+                            <input type="text" id="bkm-blok" required placeholder="Misal: A01, B12" class="w-full rounded-xl border border-brown-300 bg-[#F8F5F1] px-3.5 py-2.5 text-sm font-bold uppercase text-brown-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brown-700">
+                        </div>
+
+                        <div>
+                            <label for="bkm-mandor" class="block text-xs font-bold uppercase tracking-wider text-brown-700 mb-1">Nama Mandor <span class="text-red-600">*</span></label>
+                            <input type="text" id="bkm-mandor" required placeholder="Nama Mandor Lapangan" class="w-full rounded-xl border border-brown-300 bg-[#F8F5F1] px-3.5 py-2.5 text-sm text-brown-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brown-700">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                        <div class="md:col-span-4">
+                            <label for="bkm-pekerja" class="block text-xs font-bold uppercase tracking-wider text-brown-700 mb-1">Jumlah Pekerja (Orang) <span class="text-red-600">*</span></label>
+                            <input type="number" id="bkm-pekerja" min="1" step="1" value="1" required class="w-full rounded-xl border border-brown-300 bg-[#F8F5F1] px-3.5 py-2.5 text-sm font-extrabold text-brown-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brown-700">
+                        </div>
+
+                        <div class="md:col-span-8">
+                            <label for="bkm-pekerjaan" class="block text-xs font-bold uppercase tracking-wider text-brown-700 mb-1">Jenis Pekerjaan <span class="text-red-600">*</span></label>
+                            <select id="bkm-pekerjaan" required onchange="onBkmJobChange()" class="w-full rounded-xl border border-brown-300 bg-[#F8F5F1] px-3.5 py-2.5 text-sm font-semibold text-brown-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brown-700">
+                                <option value="Panen TBS">Panen TBS</option>
+                                <option value="Semprot Gulma/Chemist">Semprot Gulma/Chemist</option>
+                                <option value="Pemupukan">Pemupukan</option>
+                                <option value="Pruning / Tunas">Pruning / Tunas</option>
+                                <option value="Tebas / Babat">Tebas / Babat</option>
+                                <option value="Muat & Langsir TBS">Muat &amp; Langsir TBS</option>
+                                <option value="Kutip Brondolan">Kutip Brondolan</option>
+                                <option value="Rawat Jalan & Parit">Rawat Jalan &amp; Parit</option>
+                            </select>
+                            <div class="mt-2 text-xs text-brown-900 flex items-center gap-2 bg-amber-50 px-3 py-2 rounded-xl border border-amber-200">
+                                <i class="ph-fill ph-lightbulb text-amber-600 text-base shrink-0"></i>
+                                <span id="bkm-unit-hint">Rekomendasi satuan: <strong>Kg</strong> atau <strong>Janjang</strong> untuk Panen TBS.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-12 gap-4">
+                        <div class="lg:col-span-2">
+                            <label for="bkm-hk" class="block text-xs font-bold uppercase tracking-wider text-brown-700 mb-1">Jumlah HK <span class="text-red-600">*</span></label>
+                            <input type="number" id="bkm-hk" step="0.25" min="0.25" value="1.0" required class="w-full rounded-xl border border-brown-300 bg-[#F8F5F1] px-3.5 py-2.5 text-sm font-extrabold text-brown-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brown-700">
+                        </div>
+
+                        <div class="lg:col-span-3">
+                            <label for="bkm-hasil" class="block text-xs font-bold uppercase tracking-wider text-brown-700 mb-1">Hasil Kerja <span class="text-red-600">*</span></label>
+                            <input type="number" id="bkm-hasil" step="0.01" min="0" placeholder="0.00" required class="w-full rounded-xl border border-brown-300 bg-[#F8F5F1] px-3.5 py-2.5 text-sm font-extrabold text-brown-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brown-700">
+                        </div>
+
+                        <div class="lg:col-span-2">
+                            <label for="bkm-satuan" class="block text-xs font-bold uppercase tracking-wider text-brown-700 mb-1">Satuan <span class="text-red-600">*</span></label>
+                            <select id="bkm-satuan" required class="w-full rounded-xl border border-brown-300 bg-[#F8F5F1] px-3.5 py-2.5 text-sm font-bold text-brown-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brown-700">
+                                <option value="Kg">Kg</option>
+                                <option value="Janjang">Janjang</option>
+                                <option value="Ha">Ha</option>
+                                <option value="Pokok">Pokok</option>
+                                <option value="Ton">Ton</option>
+                                <option value="Trip">Trip</option>
+                                <option value="Meter">Meter</option>
+                                <option value="HK">HK</option>
+                            </select>
+                        </div>
+
+                        <div class="sm:col-span-3 lg:col-span-5">
+                            <label for="bkm-keterangan" class="block text-xs font-bold uppercase tracking-wider text-brown-700 mb-1">Keterangan Lapangan</label>
+                            <input type="text" id="bkm-keterangan" placeholder="Misal: Buah matang normal, TPH 1-10" class="w-full rounded-xl border border-brown-300 bg-[#F8F5F1] px-3.5 py-2.5 text-sm text-brown-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brown-700">
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-brown-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                        <button type="button" onclick="resetBkmForm()" class="px-4 py-2.5 rounded-xl border border-brown-300 text-brown-800 text-xs sm:text-sm font-bold hover:bg-brown-100 transition flex items-center justify-center gap-1.5">
+                            <i class="ph-bold ph-arrow-counter-clockwise"></i>
+                            <span>Reset Form</span>
+                        </button>
+
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                            <button type="button" onclick="saveBkm('Draft')" class="px-5 py-2.5 rounded-xl border-2 border-[#5D4037] bg-white text-[#3E2723] text-xs sm:text-sm font-extrabold hover:bg-[#EFEBE9] transition flex items-center justify-center gap-1.5">
+                                <i class="ph-bold ph-floppy-disk"></i>
+                                <span>Simpan Draft BKM</span>
+                            </button>
+                            <button type="button" onclick="saveBkm('Submitted')" class="px-6 py-2.5 rounded-xl bg-[#3E2723] text-white text-xs sm:text-sm font-extrabold hover:bg-[#5D4037] shadow-sm transition flex items-center justify-center gap-1.5">
+                                <i class="ph-bold ph-paper-plane-tilt"></i>
+                                <span>Submit BKM ke BHK</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Tabel Antrean & Riwayat Khusus BKM -->
+            <div class="bg-white rounded-2xl shadow-sm border border-brown-200 overflow-hidden">
+                <div class="px-5 py-3.5 bg-[#EFEBE9] border-b border-brown-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-sm sm:text-base font-extrabold text-[#3E2723]">Antrean &amp; Riwayat Khusus BKM (Mandor)</h3>
+                        <p class="text-xs text-brown-700">Prioritas status Revisi dan Draft ditampilkan di baris paling atas.</p>
+                    </div>
+                    <span id="bkm-table-count" class="text-xs font-extrabold bg-amber-200 text-[#3E2723] px-3 py-1 rounded-full self-start sm:self-center">0 BKM</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-[#F8F5F1] border-b border-brown-200 text-[11px] font-bold uppercase tracking-wider text-brown-700">
+                                <th class="py-3 px-4">Tanggal</th>
+                                <th class="py-3 px-4">Divisi / Blok</th>
+                                <th class="py-3 px-4">Mandor &amp; Pekerja</th>
+                                <th class="py-3 px-4">Pekerjaan</th>
+                                <th class="py-3 px-4 text-right">HK &amp; Hasil</th>
+                                <th class="py-3 px-4">Status &amp; Revisi</th>
+                                <th class="py-3 px-4 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bkm-only-tbody" class="divide-y divide-brown-100 text-xs sm:text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- SUB-HALAMAN 2: INPUT BHK (KHUSUS KRANI / BUKU HARIAN KEBUN)       -->
+        <!-- ================================================================= -->
+        <section id="view-input-bhk" class="app-view hidden fade-view max-w-5xl mx-auto px-4 sm:px-6 pt-4 space-y-5">
+            <!-- Header Modul BHK -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-gradient-to-r from-emerald-900 via-emerald-800 to-[#3E2723] text-white px-4 py-3 rounded-2xl shadow-sm">
+                <div class="flex items-center gap-2.5">
+                    <button type="button" onclick="navigateTo('home')" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center transition cursor-pointer shrink-0">
+                        <i class="ph-bold ph-arrow-left text-lg"></i>
+                    </button>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded bg-emerald-300 text-emerald-950 text-[10px] font-extrabold">MODUL BHK</span>
+                            <h2 class="text-sm sm:text-base font-extrabold">Input Buku Harian Kebun (BHK)</h2>
+                        </div>
+                        <p class="text-[11px] text-emerald-100">Pembukuan Resmi Krani Divisi &bull; Sulin Estate (SLNE)</p>
+                    </div>
+                </div>
+                <button type="button" onclick="openPullBkmModal()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#3E2723] text-xs font-extrabold transition flex items-center justify-center gap-1.5 shadow-xs cursor-pointer">
+                    <i class="ph-bold ph-git-pull-request"></i>
+                    <span>Tarik dari BKM Submitted (<span id="bhk-pull-badge">0</span>)</span>
+                </button>
+            </div>
+
+            <!-- Form Penginputan BHK -->
+            <div class="bg-white rounded-2xl shadow-sm border-2 border-emerald-200 overflow-hidden">
+                <div class="bg-emerald-50 border-b border-emerald-200 px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h3 id="bhk-form-heading" class="text-base sm:text-lg font-extrabold text-emerald-950 flex items-center gap-2">
+                            <i class="ph-fill ph-book-open-text text-emerald-800"></i>
+                            <span>Formulir Buku Harian Kebun (BHK)</span>
+                        </h3>
+                        <p class="text-xs text-emerald-900/80">Pembukuan resmi harian divisi oleh Krani / Staf Administrasi Kebun.</p>
+                    </div>
+                    <div id="bhk-edit-badge" class="hidden items-center gap-2 bg-emerald-200 border border-emerald-400 text-emerald-950 px-3 py-1 rounded-xl text-xs font-bold">
+                        <span>Mode Edit BHK</span>
+                        <button type="button" onclick="resetBhkForm()" class="underline">Batal</button>
+                    </div>
+                </div>
+
+                <form id="bhk-form" class="p-5 sm:p-6 space-y-4">
+                    <input type="hidden" id="bhk-id" value="">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div>
+                            <label for="bhk-tanggal" class="block text-xs font-bold uppercase tracking-wider text-brown-700 mb-1">Tanggal Pembukuan <span class="text-red-600">*</span></label>
+                            <input type="date" id="bhk-tanggal" required class="w-full rounded-xl border border-emerald-300 bg-emerald-50/30 px-3.5 py-2.5 text-sm font-medium text-brown-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                        </div>
+
+                        <div>
+                            <label for="bhk-divisi" class="block text-xs font-bold uppercase tracking-wider text-brown-700 mb-1">Divisi <span class="text-red-600">*</span></label>
+                            <select id="bhk-divisi" required class="w-full rounded-xl border border-emerald-300 bg-emerald-50/30 px-3.5 py-2.5 text-sm font-medium text-brown-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                                <option value="Divisi 1">Divisi 1</option>
+                                <option value="Divisi 2">Divisi 2</option>
+                                <option value="Divisi 3">Divisi 3</option>
+                                <option value="Divisi 4">Divisi 4</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="bhk-blok" class="block text-xs font-bold uppercase tracking-wider text-brown-700 mb-1">Blok <span class="text-red-600">*</span></label>
+                            <input type="text" id="bhk-blok" required placeholder="Misal: A02, C04" class="w-full rounded-xl border border-emerald-300 bg-emerald-50/30 px-3.5 py-2.5 text-sm font-bold uppercase text-brown-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                        </div>
+
+                        <div>
+                            <label for="bhk-krani" class="block text-xs font-bold uppercase tracking-wider text-brown-700 mb-1">Nama Krani / Penginput BHK <span class="text-red-600">*</span></label>
+                            <input type="text" id="bhk-krani" required placeholder="Nama Krani Divisi" class="w-full rounded-xl border border-emerald-300 bg-emerald-50/30 px-3.5 py-2.5 text-sm text-brown-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                        <div class="md:col-span-4">
+                            <label for="bhk-mandor" class="block text-xs font-bold uppercase tracking-wider text-brown-700 mb-1">Mandor Terkait <span class="text-brown-400 font-normal">(Opsional)</span></label>
+                            <input type="text" id="bhk-mandor" placeholder="Nama Mandor / Kosongkan" class="w-full rounded-xl border border-emerald-300 bg-emerald-50/30 px-3.5 py-2.5 text-sm text-brown-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label for="bhk-pekerja" class="block text-xs font-bold uppercase tracking-wider text-brown-700 mb-1">Jml Pekerja</label>
+                            <input type="number" id="bhk-pekerja" min="1" step="1" value="1" class="w-full rounded-xl border border-emerald-300 bg-emerald-50/30 px-3.5 py-2.5 text-sm font-extrabold text-brown-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                        </div>
+
+                        <div class="md:col-span-6">
+                            <label for="bhk-pekerjaan" class="block text-xs font-bold uppercase tracking-wider text-brown-700 mb-1">Jenis Pekerjaan / Aktivitas <span class="text-red-600">*</span></label>
+                            <select id="bhk-pekerjaan" required onchange="onBhkJobChange()" class="w-full rounded-xl border border-emerald-300 bg-emerald-50/30 px-3.5 py-2.5 text-sm font-semibold text-brown-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                                <option value="Panen TBS">Panen TBS</option>
+                                <option value="Semprot Gulma/Chemist">Semprot Gulma/Chemist</option>
+                                <option value="Pemupukan">Pemupukan</option>
+                                <option value="Pruning / Tunas">Pruning / Tunas</option>
+                                <option value="Tebas / Babat">Tebas / Babat</option>
+                                <option value="Muat & Langsir TBS">Muat &amp; Langsir TBS</option>
+                                <option value="Kutip Brondolan">Kutip Brondolan</option>
+                                <option value="Rawat Jalan & Parit">Rawat Jalan &amp; Parit</option>
+                            </select>
+                            <div class="mt-2 text-xs text-emerald-950 flex items-center gap-2 bg-emerald-50 px-3 py-2 rounded-xl border border-emerald-200">
+                                <i class="ph-fill ph-info text-emerald-700 text-base shrink-0"></i>
+                                <span id="bhk-unit-hint">Rekomendasi satuan BHK: <strong>Kg</strong> atau <strong>Janjang</strong> untuk Panen TBS.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4">
+                        <div class="lg:col-span-2">
+                            <label for="bhk-hk" class="block text-xs font-bold uppercase tracking-wider text-brown-700 mb-1">Realisasi HK <span class="text-red-600">*</span></label>
+                            <input type="number" id="bhk-hk" step="0.25" min="0.25" value="1.0" required class="w-full rounded-xl border border-emerald-300 bg-emerald-50/30 px-3.5 py-2.5 text-sm font-extrabold text-brown-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                        </div>
+
+                        <div class="lg:col-span-3">
+                            <label for="bhk-hasil" class="block text-xs font-bold uppercase tracking-wider text-brown-700 mb-1">Realisasi Hasil Kerja <span class="text-red-600">*</span></label>
+                            <input type="number" id="bhk-hasil" step="0.01" min="0" placeholder="0.00" required class="w-full rounded-xl border border-emerald-300 bg-emerald-50/30 px-3.5 py-2.5 text-sm font-extrabold text-brown-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                        </div>
+
+                        <div class="lg:col-span-2">
+                            <label for="bhk-satuan" class="block text-xs font-bold uppercase tracking-wider text-brown-700 mb-1">Satuan <span class="text-red-600">*</span></label>
+                            <select id="bhk-satuan" required class="w-full rounded-xl border border-emerald-300 bg-emerald-50/30 px-3.5 py-2.5 text-sm font-bold text-brown-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                                <option value="Kg">Kg</option>
+                                <option value="Janjang">Janjang</option>
+                                <option value="Ha">Ha</option>
+                                <option value="Pokok">Pokok</option>
+                                <option value="Ton">Ton</option>
+                                <option value="Trip">Trip</option>
+                                <option value="Meter">Meter</option>
+                                <option value="HK">HK</option>
+                            </select>
+                        </div>
+
+                        <div class="lg:col-span-5">
+                            <label for="bhk-status" class="block text-xs font-bold uppercase tracking-wider text-brown-700 mb-1">Status Validasi BHK <span class="text-red-600">*</span></label>
+                            <select id="bhk-status" required class="w-full rounded-xl border border-emerald-300 bg-emerald-50/30 px-3.5 py-2.5 text-sm font-extrabold text-emerald-950 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                                <option value="Approved">Approved (Sah BHK)</option>
+                                <option value="Draft">Draft BHK</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="bhk-keterangan" class="block text-xs font-bold uppercase tracking-wider text-brown-700 mb-1">Catatan Administrasi BHK</label>
+                        <input type="text" id="bhk-keterangan" placeholder="Misal: Sesuai tiket timbangan PKS SPB #018/SLNE" class="w-full rounded-xl border border-emerald-300 bg-emerald-50/30 px-3.5 py-2.5 text-sm text-brown-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                    </div>
+
+                    <div class="pt-3 border-t border-brown-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                        <button type="button" onclick="resetBhkForm()" class="px-4 py-2.5 rounded-xl border border-brown-300 text-brown-800 text-xs sm:text-sm font-bold hover:bg-brown-100 transition flex items-center justify-center gap-1.5">
+                            <i class="ph-bold ph-arrow-counter-clockwise"></i>
+                            <span>Reset Form</span>
+                        </button>
+
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                            <button type="button" onclick="saveBhk('Draft')" class="px-5 py-2.5 rounded-xl border-2 border-emerald-800 bg-white text-emerald-900 text-xs sm:text-sm font-extrabold hover:bg-emerald-50 transition flex items-center justify-center gap-1.5">
+                                <i class="ph-bold ph-floppy-disk"></i>
+                                <span>Simpan Draft BHK</span>
+                            </button>
+                            <button type="button" onclick="saveBhk(null)" class="px-6 py-2.5 rounded-xl bg-emerald-800 text-white text-xs sm:text-sm font-extrabold hover:bg-emerald-900 shadow-sm transition flex items-center justify-center gap-1.5">
+                                <i class="ph-bold ph-seal-check"></i>
+                                <span>Simpan &amp; Sahkan BHK</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Daftar Khusus Entri BHK -->
+            <div class="bg-white rounded-2xl shadow-sm border border-brown-200 overflow-hidden">
+                <div class="px-5 py-3.5 bg-emerald-50 border-b border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-sm sm:text-base font-extrabold text-emerald-950">Daftar Pembukuan Buku Harian Kebun (BHK)</h3>
+                        <p class="text-xs text-brown-700">Mencakup entri langsung BHK maupun kiriman BKM Mandor yang telah disahkan.</p>
+                    </div>
+                    <span id="bhk-table-count" class="text-xs font-extrabold bg-emerald-200 text-emerald-950 px-3 py-1 rounded-full self-start sm:self-center">0 BHK</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-[#F8F5F1] border-b border-brown-200 text-[11px] font-bold uppercase tracking-wider text-brown-700">
+                                <th class="py-3 px-4">Tanggal</th>
+                                <th class="py-3 px-4">Divisi / Blok</th>
+                                <th class="py-3 px-4">Krani &amp; Mandor</th>
+                                <th class="py-3 px-4">Aktivitas</th>
+                                <th class="py-3 px-4 text-right">HK &amp; Hasil</th>
+                                <th class="py-3 px-4">Status</th>
+                                <th class="py-3 px-4 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bhk-only-tbody" class="divide-y divide-brown-100 text-xs sm:text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- SUB-HALAMAN 3: DATA & VALIDASI (FILTER SUMBER BKM / BHK)          -->
+        <!-- ================================================================= -->
+        <section id="view-data-validasi" class="app-view hidden fade-view max-w-6xl mx-auto px-4 sm:px-6 pt-4 space-y-5">
+            <!-- Header -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-gradient-to-r from-[#3E2723] to-[#5D4037] text-white px-4 py-3 rounded-2xl shadow-sm no-print">
+                <div class="flex items-center gap-2.5">
+                    <button type="button" onclick="navigateTo('home')" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center transition cursor-pointer">
+                        <i class="ph-bold ph-arrow-left text-lg"></i>
+                    </button>
+                    <div>
+                        <h2 class="text-sm sm:text-base font-extrabold">Data &amp; Validasi BKM / BHK</h2>
+                        <p class="text-[11px] text-amber-100">Verifikasi, Revisi, Edit ke Form Asal, Ekspor Excel, &amp; Cetak PDF</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 self-end sm:self-center">
+                    <button type="button" onclick="openBkmFormPreset('')" class="px-3 py-1.5 rounded-xl bg-amber-400 text-[#3E2723] hover:bg-amber-300 text-xs font-extrabold transition">+ BKM</button>
+                    <button type="button" onclick="openBhkFormPreset()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white hover:bg-emerald-500 text-xs font-extrabold transition">+ BHK</button>
+                </div>
+            </div>
+
+            <!-- Panel Filter 4 Kriteria -->
+            <div class="bg-white rounded-2xl shadow-sm border border-brown-200 p-4 sm:p-5 no-print">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                    <div>
+                        <label for="filter-tanggal" class="block text-xs font-bold uppercase tracking-wider text-brown-700 mb-1">Tanggal</label>
+                        <div class="flex gap-1.5">
+                            <input type="date" id="filter-tanggal" onchange="renderValidationTable()" class="w-full rounded-xl border border-brown-300 bg-[#F8F5F1] px-3 py-2 text-xs sm:text-sm text-brown-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brown-700">
+                            <button type="button" onclick="clearValidationDate()" class="px-2.5 py-2 rounded-xl border border-brown-300 text-brown-800 hover:bg-brown-100 text-xs font-bold">Semua</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="filter-divisi" class="block text-xs font-bold uppercase tracking-wider text-brown-700 mb-1">Divisi</label>
+                        <select id="filter-divisi" onchange="renderValidationTable()" class="w-full rounded-xl border border-brown-300 bg-[#F8F5F1] px-3 py-2 text-xs sm:text-sm text-brown-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brown-700">
+                            <option value="ALL">Semua Divisi (1 &ndash; 4)</option>
+                            <option value="Divisi 1">Divisi 1</option>
+                            <option value="Divisi 2">Divisi 2</option>
+                            <option value="Divisi 3">Divisi 3</option>
+                            <option value="Divisi 4">Divisi 4</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="filter-sumber" class="block text-xs font-bold uppercase tracking-wider text-brown-700 mb-1">Sumber Dokumen</label>
+                        <select id="filter-sumber" onchange="renderValidationTable()" class="w-full rounded-xl border border-brown-300 bg-[#F8F5F1] px-3 py-2 text-xs sm:text-sm font-bold text-brown-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brown-700">
+                            <option value="ALL">Semua (BKM &amp; BHK)</option>
+                            <option value="BKM">Khusus BKM (Mandor)</option>
+                            <option value="BHK">Khusus BHK (Krani)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="filter-status" class="block text-xs font-bold uppercase tracking-wider text-brown-700 mb-1">Status</label>
+                        <select id="filter-status" onchange="renderValidationTable()" class="w-full rounded-xl border border-brown-300 bg-[#F8F5F1] px-3 py-2 text-xs sm:text-sm text-brown-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brown-700">
+                            <option value="ALL">Semua Status</option>
+                            <option value="PENDING_OR_REVISI">Perlu Validasi / Revisi</option>
+                            <option value="DRAFT_REVISI">Draft &amp; Revisi</option>
+                            <option value="Draft">Draft</option>
+                            <option value="Submitted">Submitted</option>
+                            <option value="Approved">Approved</option>
+                            <option value="Revisi">Revisi</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Pencarian Kata Kunci Tambahan & Tombol Ekspor -->
+                <div class="mt-3.5 pt-3.5 border-t border-brown-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="relative flex-grow max-w-md">
+                        <i class="ph-bold ph-magnifying-glass absolute left-3 top-2.5 text-brown-500 text-sm"></i>
+                        <input type="text" id="filter-keyword" oninput="renderValidationTable()" placeholder="Filter nama mandor, krani, blok, atau jenis pekerjaan..." class="w-full rounded-xl border border-brown-300 bg-[#F8F5F1] pl-9 pr-3 py-2 text-xs sm:text-sm text-brown-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brown-700">
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="exportAllThreeSheetsExcel()" class="px-3.5 py-2 rounded-xl bg-emerald-800 text-white text-xs font-extrabold hover:bg-emerald-900 transition flex items-center gap-1.5">
+                            <i class="ph-bold ph-microsoft-excel-logo text-base"></i>
+                            <span>Ekspor Excel (3 Sheet)</span>
+                        </button>
+                        <button type="button" onclick="printOfficialPdf('DATA_VALIDASI')" class="px-3.5 py-2 rounded-xl bg-[#3E2723] text-white text-xs font-extrabold hover:bg-[#5D4037] transition flex items-center gap-1.5">
+                            <i class="ph-bold ph-printer text-base"></i>
+                            <span>Cetak PDF Resmi</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabel Data Utama -->
+            <div class="bg-white rounded-2xl shadow-sm border border-brown-200 overflow-hidden">
+                <div class="bg-[#EFEBE9] border-b border-brown-200 px-5 py-3 flex items-center justify-between no-print">
+                    <h3 class="text-sm sm:text-base font-extrabold text-[#3E2723]">Daftar Transaksi BKM &amp; BHK</h3>
+                    <span id="val-table-summary" class="text-xs font-bold text-brown-800">0 Catatan &bull; 0.00 HK</span>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-[#F8F5F1] border-b border-brown-200 text-[11px] font-bold uppercase tracking-wider text-brown-700">
+                                <th class="py-3 px-4">Sumber &amp; Tgl</th>
+                                <th class="py-3 px-4">Divisi &amp; Blok</th>
+                                <th class="py-3 px-4">Mandor / Krani</th>
+                                <th class="py-3 px-4">Pekerjaan</th>
+                                <th class="py-3 px-4 text-center">Pekerja</th>
+                                <th class="py-3 px-4 text-right">HK</th>
+                                <th class="py-3 px-4 text-right">Hasil Kerja</th>
+                                <th class="py-3 px-4">Catatan</th>
+                                <th class="py-3 px-4 text-center">Status</th>
+                                <th class="py-3 px-4 text-center no-print">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="validation-tbody" class="divide-y divide-brown-100 text-xs sm:text-sm"></tbody>
+                    </table>
+                </div>
+
+                <!-- Kolom Tanda Tangan Resmi Khusus Cetak PDF -->
+                <div class="hidden print-only mt-10 pt-6 px-6 pb-8">
+                    <div class="grid grid-cols-3 gap-8 text-center text-xs">
+                        <div>
+                            <p class="mb-16">Dibuat Oleh,</p>
+                            <p class="font-bold underline">Mandor / Krani Divisi</p>
+                            <p class="text-gray-600">Sulin Estate (SLNE)</p>
+                        </div>
+                        <div>
+                            <p class="mb-16">Diperiksa Oleh,</p>
+                            <p class="font-bold underline">Asisten Divisi</p>
+                            <p class="text-gray-600">Sulin Estate (SLNE)</p>
+                        </div>
+                        <div>
+                            <p class="mb-16">Diketahui Oleh,</p>
+                            <p class="font-bold underline">KTU / Estate Manager</p>
+                            <p class="text-gray-600">PT Mitrakarya Agroindo</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- SUB-HALAMAN 4: REKAP DIVISI (DIVISI 1 - 4 & BKM vs BHK)           -->
+        <!-- ================================================================= -->
+        <section id="view-rekap-divisi" class="app-view hidden fade-view max-w-6xl mx-auto px-4 sm:px-6 pt-4 space-y-5">
+            <!-- Header -->
+            <div class="flex items-center justify-between bg-gradient-to-r from-[#3E2723] to-[#5D4037] text-white px-4 py-3 rounded-2xl shadow-sm no-print">
+                <div class="flex items-center gap-2.5">
+                    <button type="button" onclick="navigateTo('home')" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center transition cursor-pointer">
+                        <i class="ph-bold ph-arrow-left text-lg"></i>
+                    </button>
+                    <div>
+                        <h2 class="text-sm sm:text-base font-extrabold">Rekapitulasi per Divisi (Divisi 1 &ndash; 4)</h2>
+                        <p class="text-[11px] text-amber-100">Perbandingan Realisasi HK BKM vs BHK &amp; Total Hasil Kerja per Satuan</p>
+                    </div>
+                </div>
+                <button type="button" onclick="navigateTo('ekspor-pdf')" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold transition">
+                    Ekspor &amp; PDF &rarr;
+                </button>
+            </div>
+
+            <!-- Bar Kontrol Tanggal & Ekspor -->
+            <div class="bg-white rounded-2xl shadow-sm border border-brown-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
+                <div class="flex items-center gap-2">
+                    <label for="rekap-tanggal" class="text-xs font-bold uppercase text-brown-700">Tanggal:</label>
+                    <input type="date" id="rekap-tanggal" onchange="renderDivisionSummary()" class="rounded-xl border border-brown-300 bg-[#F8F5F1] px-3 py-2 text-xs sm:text-sm text-brown-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brown-700">
+                    <button type="button" onclick="clearRekapDate()" class="px-3 py-2 rounded-xl border border-brown-300 text-brown-800 hover:bg-brown-100 text-xs font-bold">Semua</button>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="exportAllThreeSheetsExcel()" class="px-3.5 py-2 rounded-xl bg-emerald-800 text-white text-xs font-extrabold hover:bg-emerald-900 transition flex items-center gap-1.5">
+                        <i class="ph-bold ph-microsoft-excel-logo text-base"></i>
+                        <span>Ekspor Excel (3 Sheet)</span>
+                    </button>
+                    <button type="button" onclick="printOfficialPdf('REKAP_DIVISI')" class="px-3.5 py-2 rounded-xl bg-[#3E2723] text-white text-xs font-extrabold hover:bg-[#5D4037] transition flex items-center gap-1.5">
+                        <i class="ph-bold ph-printer text-base"></i>
+                        <span>Cetak PDF Rekap</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4 Kartu Divisi (Divisi 1 - Divisi 4) -->
+            <div id="division-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+            <!-- Tabel Matriks Rekap Pekerjaan -->
+            <div class="bg-white rounded-2xl shadow-sm border border-brown-200 overflow-hidden">
+                <div class="bg-[#EFEBE9] border-b border-brown-200 px-5 py-3.5">
+                    <h3 class="text-sm sm:text-base font-extrabold text-[#3E2723]">Matriks Pekerjaan per Divisi (HK BKM vs HK BHK)</h3>
+                    <p class="text-xs text-brown-700">Menghitung entri berstatus Submitted dan Approved pada periode terpilih.</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-[#F8F5F1] border-b border-brown-200 text-[11px] font-bold uppercase tracking-wider text-brown-700">
+                                <th class="py-3 px-4">Divisi</th>
+                                <th class="py-3 px-4">Jenis Pekerjaan</th>
+                                <th class="py-3 px-4 text-right">HK BKM</th>
+                                <th class="py-3 px-4 text-right">HK BHK</th>
+                                <th class="py-3 px-4 text-right">Total HK</th>
+                                <th class="py-3 px-4 text-right">Total Hasil Kerja</th>
+                                <th class="py-3 px-4">Satuan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rekap-matrix-tbody" class="divide-y divide-brown-100 text-xs sm:text-sm"></tbody>
+                    </table>
+                </div>
+
+                <!-- Kolom Tanda Tangan Resmi Khusus Cetak PDF -->
+                <div class="hidden print-only mt-10 pt-6 px-6 pb-8">
+                    <div class="grid grid-cols-3 gap-8 text-center text-xs">
+                        <div>
+                            <p class="mb-16">Dibuat Oleh,</p>
+                            <p class="font-bold underline">Mandor / Krani Divisi</p>
+                            <p class="text-gray-600">Sulin Estate (SLNE)</p>
+                        </div>
+                        <div>
+                            <p class="mb-16">Diperiksa Oleh,</p>
+                            <p class="font-bold underline">Asisten Divisi</p>
+                            <p class="text-gray-600">Sulin Estate (SLNE)</p>
+                        </div>
+                        <div>
+                            <p class="mb-16">Diketahui Oleh,</p>
+                            <p class="font-bold underline">KTU / Estate Manager</p>
+                            <p class="text-gray-600">PT Mitrakarya Agroindo</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================= -->
+        <!-- SUB-HALAMAN 5: EKSPOR EXCEL 3 SHEET & CETAK PDF                   -->
+        <!-- ================================================================= -->
+        <section id="view-ekspor-pdf" class="app-view hidden fade-view max-w-5xl mx-auto px-4 sm:px-6 pt-4 space-y-5">
+            <!-- Header -->
+            <div class="flex items-center justify-between bg-gradient-to-r from-[#3E2723] to-[#5D4037] text-white px-4 py-3 rounded-2xl shadow-sm no-print">
+                <div class="flex items-center gap-2.5">
+                    <button type="button" onclick="navigateTo('home')" class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center transition cursor-pointer">
+                        <i class="ph-bold ph-arrow-left text-lg"></i>
+                    </button>
+                    <div>
+                        <h2 class="text-sm sm:text-base font-extrabold">Ekspor Excel Multi-Sheet &amp; Cetak PDF</h2>
+                        <p class="text-[11px] text-amber-100">PT Mitrakarya Agroindo &mdash; Sulin Estate (SLNE)</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Kartu Ekspor Excel 3 Sheet -->
+                <div class="bg-white rounded-2xl border border-brown-200 shadow-sm p-6 space-y-4">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-2xl">
+                        <i class="ph-bold ph-file-xls"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-extrabold text-[#3E2723]">Unduh Excel (.xlsx) 3 Sheet Terpisah</h3>
+                        <p class="text-xs sm:text-sm text-brown-700 mt-1 leading-relaxed">
+                            Menghasilkan 1 file Excel lengkap dengan 3 lembar kerja terpisah:
+                            <strong class="text-amber-800">Data_BKM</strong>,
+                            <strong class="text-emerald-800">Data_BHK</strong>, dan
+                            <strong class="text-brown-900">Rekap_Divisi</strong>.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap gap-2.5 pt-2">
+                        <button type="button" onclick="exportAllThreeSheetsExcel()" class="px-5 py-2.5 rounded-xl bg-emerald-800 text-white text-xs sm:text-sm font-extrabold hover:bg-emerald-900 transition flex items-center gap-2 cursor-pointer">
+                            <i class="ph-bold ph-download-simple"></i>
+                            <span>Unduh Excel (.xlsx)</span>
+                        </button>
+                        <button type="button" onclick="navigateTo('data-validasi'); setTimeout(() => printOfficialPdf('DATA_VALIDASI'), 200);" class="px-5 py-2.5 rounded-xl bg-[#3E2723] text-white text-xs sm:text-sm font-extrabold hover:bg-[#5D4037] transition flex items-center gap-2 cursor-pointer">
+                            <i class="ph-bold ph-printer"></i>
+                            <span>Cetak PDF Resmi</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kartu Penyimpanan Offline & Reset Data Contoh -->
+                <div class="bg-white rounded-2xl border border-brown-200 shadow-sm p-6 space-y-4">
+                    <div class="w-12 h-12 rounded-2xl bg-[#EFEBE9] text-[#3E2723] flex items-center justify-center text-2xl">
+                        <i class="ph-bold ph-database"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-extrabold text-[#3E2723]">Penyimpanan Offline &amp; Data Contoh</h3>
+                        <p class="text-xs sm:text-sm text-brown-700 mt-1 leading-relaxed">
+                            Seluruh data tersimpan otomatis di memori perangkat (<code>localStorage</code>) untuk penggunaan lapangan tanpa sinyal internet.
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5 bg-[#F8F5F1] border border-brown-200 rounded-xl p-3 text-xs">
+                        <div>
+                            <span class="text-brown-600 block">Tersimpan di BKM:</span>
+                            <strong id="storage-info-bkm" class="text-sm text-amber-800">0 Catatan</strong>
+                        </div>
+                        <div>
+                            <span class="text-brown-600 block">Tersimpan di BHK:</span>
+                            <strong id="storage-info-bhk" class="text-sm text-emerald-800">0 Catatan</strong>
+                        </div>
+                    </div>
+                    <button type="button" onclick="confirmResetSeedData()" class="px-4 py-2.5 rounded-xl border-2 border-[#5D4037] text-[#3E2723] text-xs sm:text-sm font-extrabold hover:bg-[#EFEBE9] transition flex items-center gap-2 cursor-pointer">
+                        <i class="ph-bold ph-arrows-clockwise"></i>
+                        <span>Muat Ulang Data Contoh SLNE</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- BILAH NAVIGASI BAWAH TETAP (5 TAB: BERANDA, INPUT BKM, INPUT BHK, DATA, REKAP) -->
+    <!-- ===================================================================== -->
+    <nav class="fixed bottom-0 inset-x-0 z-40 h-[60px] bg-white border-t border-brown-200 shadow-[0_-4px_14px_rgba(62,39,35,0.06)] no-print">
+        <div class="max-w-2xl mx-auto grid grid-cols-5 h-full">
+            <button type="button" data-nav="home" onclick="navigateTo('home')" class="nav-tab-btn flex flex-col items-center justify-center gap-0.5 text-[#3E2723] font-extrabold transition cursor-pointer">
+                <i class="ph-fill ph-house text-lg sm:text-xl"></i>
+                <span class="text-[10px] sm:text-xs">Beranda</span>
+            </button>
+
+            <button type="button" data-nav="input-bkm" onclick="openBkmFormPreset('')" class="nav-tab-btn flex flex-col items-center justify-center gap-0.5 text-brown-500 hover:text-amber-800 font-semibold transition cursor-pointer">
+                <i class="ph ph-clipboard-text text-lg sm:text-xl"></i>
+                <span class="text-[10px] sm:text-xs">Input BKM</span>
+            </button>
+
+            <button type="button" data-nav="input-bhk" onclick="openBhkFormPreset()" class="nav-tab-btn flex flex-col items-center justify-center gap-0.5 text-brown-500 hover:text-emerald-800 font-semibold transition cursor-pointer">
+                <i class="ph ph-book-open-text text-lg sm:text-xl"></i>
+                <span class="text-[10px] sm:text-xs">Input BHK</span>
+            </button>
+
+            <button type="button" data-nav="data-validasi" onclick="navigateTo('data-validasi')" class="nav-tab-btn relative flex flex-col items-center justify-center gap-0.5 text-brown-500 hover:text-brown-800 font-semibold transition cursor-pointer">
+                <i class="ph ph-seal-check text-lg sm:text-xl"></i>
+                <span id="nav-pending-dot" class="hidden absolute top-1.5 right-5 sm:right-8 w-2 h-2 rounded-full bg-amber-500"></span>
+                <span class="text-[10px] sm:text-xs">Data</span>
+            </button>
+
+            <button type="button" data-nav="rekap-divisi" onclick="navigateTo('rekap-divisi')" class="nav-tab-btn flex flex-col items-center justify-center gap-0.5 text-brown-500 hover:text-brown-800 font-semibold transition cursor-pointer">
+                <i class="ph ph-chart-bar text-lg sm:text-xl"></i>
+                <span class="text-[10px] sm:text-xs">Rekap</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- LOGIKA JAVASCRIPT APLIKASI                                            -->
+    <!-- ===================================================================== -->
+    <script>
+        const STORAGE_KEY = 'slne_ebkm_ebhk_full_v1';
+
+        // Rekomendasi Satuan Otomatis Sesuai Jenis Pekerjaan
+        const JOB_UNIT_RULES = {
+            'Panen TBS': {
+                unit: 'Kg',
+                hint: 'Rekomendasi satuan: <strong>Kg</strong> atau <strong>Janjang</strong> untuk Panen TBS.'
+            },
+            'Semprot Gulma/Chemist': {
+                unit: 'Ha',
+                hint: 'Rekomendasi satuan: <strong>Ha</strong> (Hektar) untuk Semprot Gulma/Chemist.'
+            },
+            'Pemupukan': {
+                unit: 'Kg',
+                hint: 'Rekomendasi satuan: <strong>Kg</strong> (total pupuk) atau <strong>Pokok</strong> untuk Pemupukan.'
+            },
+            'Pruning / Tunas': {
+                unit: 'Pokok',
+                hint: 'Rekomendasi satuan: <strong>Pokok</strong> untuk Pruning / Tunas.'
+            },
+            'Tebas / Babat': {
+                unit: 'Ha',
+                hint: 'Rekomendasi satuan: <strong>Ha</strong> (Hektar) untuk Tebas / Babat.'
+            },
+            'Muat & Langsir TBS': {
+                unit: 'Ton',
+                hint: 'Rekomendasi satuan: <strong>Ton</strong> atau <strong>Trip</strong> untuk Muat &amp; Langsir TBS.'
+            },
+            'Kutip Brondolan': {
+                unit: 'Kg',
+                hint: 'Rekomendasi satuan: <strong>Kg</strong> untuk Kutip Brondolan.'
+            },
+            'Rawat Jalan & Parit': {
+                unit: 'Meter',
+                hint: 'Rekomendasi satuan: <strong>Meter</strong> untuk Rawat Jalan &amp; Parit.'
+            }
+        };
+
+        function getTodayStr() {
+            const d = new Date();
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        // Data Contoh Awal PT Mitrakarya Agroindo - Sulin Estate (SLNE)
+        function createSeedData() {
+            const today = getTodayStr();
+            return [
+                {
+                    id: 'BKM-001',
+                    sourceType: 'BKM',
+                    tanggal: today,
+                    divisi: 'Divisi 1',
+                    blok: 'A04',
+                    mandor: 'Suryadi',
+                    krani: '',
+                    jumlahPekerja: 6,
+                    pekerjaan: 'Panen TBS',
+                    hk: 6.0,
+                    hasil: 8650,
+                    satuan: 'Kg',
+                    keterangan: 'Panen pusingan 1, buah matang normal TPH 1-12',
+                    status: 'Submitted',
+                    catatanRevisi: ''
+                },
+                {
+                    id: 'BHK-002',
+                    sourceType: 'BHK',
+                    tanggal: today,
+                    divisi: 'Divisi 1',
+                    blok: 'A02',
+                    mandor: 'Suryadi',
+                    krani: 'Rina Marlina',
+                    jumlahPekerja: 5,
+                    pekerjaan: 'Panen TBS',
+                    hk: 5.0,
+                    hasil: 7420,
+                    satuan: 'Kg',
+                    keterangan: 'Terverifikasi tiket timbangan PKS SPB #018/SLNE',
+                    status: 'Approved',
+                    catatanRevisi: ''
+                },
+                {
+                    id: 'BKM-003',
+                    sourceType: 'BKM',
+                    tanggal: today,
+                    divisi: 'Divisi 2',
+                    blok: 'B11',
+                    mandor: 'Hendra Wijaya',
+                    krani: '',
+                    jumlahPekerja: 4,
+                    pekerjaan: 'Semprot Gulma/Chemist',
+                    hk: 4.0,
+                    hasil: 6.50,
+                    satuan: 'Ha',
+                    keterangan: 'Semprot piringan & pasar pikul Blok B11',
+                    status: 'Submitted',
+                    catatanRevisi: ''
+                },
+                {
+                    id: 'BHK-004',
+                    sourceType: 'BHK',
+                    tanggal: today,
+                    divisi: 'Divisi 2',
+                    blok: 'B07',
+                    mandor: 'Hendra Wijaya',
+                    krani: 'Dedi Kurniawan',
+                    jumlahPekerja: 7,
+                    pekerjaan: 'Pemupukan',
+                    hk: 7.0,
+                    hasil: 3500,
+                    satuan: 'Kg',
+                    keterangan: 'Aplikasi pupuk NPK 13-6-27-4 dosis 2.5 kg/pokok',
+                    status: 'Approved',
+                    catatanRevisi: ''
+                },
+                {
+                    id: 'BKM-005',
+                    sourceType: 'BKM',
+                    tanggal: today,
+                    divisi: 'Divisi 3',
+                    blok: 'C09',
+                    mandor: 'Bambang Sutrisno',
+                    krani: '',
+                    jumlahPekerja: 3,
+                    pekerjaan: 'Pruning / Tunas',
+                    hk: 3.0,
+                    hasil: 285,
+                    satuan: 'Pokok',
+                    keterangan: 'Pruning progresif tanaman menghasilkan (TM)',
+                    status: 'Revisi',
+                    catatanRevisi: 'Mohon sesuaikan ulang jumlah pokok pada ancak baris 14-18.'
+                },
+                {
+                    id: 'BHK-006',
+                    sourceType: 'BHK',
+                    tanggal: today,
+                    divisi: 'Divisi 4',
+                    blok: 'D03',
+                    mandor: 'Agus Salim',
+                    krani: 'Siti Aminah',
+                    jumlahPekerja: 4,
+                    pekerjaan: 'Muat & Langsir TBS',
+                    hk: 4.0,
+                    hasil: 18.5,
+                    satuan: 'Ton',
+                    keterangan: 'Angkutan langsir ke TPH utama Divisi 4',
+                    status: 'Approved',
+                    catatanRevisi: ''
+                },
+                {
+                    id: 'BKM-007',
+                    sourceType: 'BKM',
+                    tanggal: today,
+                    divisi: 'Divisi 4',
+                    blok: 'D06',
+                    mandor: 'Agus Salim',
+                    krani: '',
+                    jumlahPekerja: 2,
+                    pekerjaan: 'Tebas / Babat',
+                    hk: 2.0,
+                    hasil: 2.40,
+                    satuan: 'Ha',
+                    keterangan: 'Babat gawangan manual (draft laporan sore)',
+                    status: 'Draft',
+                    catatanRevisi: ''
+                }
+            ];
+        }
+
+        let records = [];
+        let activeDate = getTodayStr();
+        let activeDivisi = 'ALL';
+        let modalConfirmHandler = null;
+
+        function loadStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    records = JSON.parse(raw);
+                } else {
+                    records = createSeedData();
+                    saveStorage();
+                }
+            } catch (e) {
+                records = createSeedData();
+            }
+        }
+
+        function saveStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+            } catch (e) {
+                showToast('Gagal menyimpan data ke memori perangkat.', 'error');
+            }
+        }
+
+        // =====================================================================
+        // NAVIGASI ANTAR BERANDA (100dvh LOCKED) & SUB-HALAMAN (SCROLLABLE)
+        // =====================================================================
+        function navigateTo(viewId) {
+            const homeEl = document.getElementById('view-home');
+            const subWrapper = document.getElementById('subview-wrapper');
+            document.querySelectorAll('#subview-wrapper .app-view').forEach(el => el.classList.add('hidden'));
+
+            if (viewId === 'home') {
+                homeEl.classList.remove('hidden');
+                subWrapper.classList.add('hidden');
+                document.body.classList.remove('subview-scroll');
+                document.body.classList.add('home-locked');
+            } else {
+                homeEl.classList.add('hidden');
+                subWrapper.classList.remove('hidden');
+                document.body.classList.remove('home-locked');
+                document.body.classList.add('subview-scroll');
+                const target = document.getElementById('view-' + viewId);
+                if (target) target.classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'instant' });
+            }
+
+            // Update status aktif tab navigasi bawah
+            document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+                const targetNav = btn.getAttribute('data-nav');
+                const isActive = targetNav === viewId || (viewId === 'ekspor-pdf' && targetNav === 'rekap-divisi');
+                const icon = btn.querySelector('i');
+                if (isActive) {
+                    btn.classList.remove('text-brown-500', 'font-semibold');
+                    btn.classList.add('text-[#3E2723]', 'font-extrabold');
+                    if (icon) icon.className = icon.className.replace('ph ', 'ph-fill ');
+                } else {
+                    btn.classList.remove('text-[#3E2723]', 'font-extrabold');
+                    btn.classList.add('text-brown-500', 'font-semibold');
+                    if (icon) icon.className = icon.className.replace('ph-fill ', 'ph ');
+                }
+            });
+
+            renderAll();
+        }
+
+        // Pintasan Form BKM & BHK
+        function openBkmFormPreset(jobName) {
+            if (!document.getElementById('bkm-id').value) {
+                document.getElementById('bkm-tanggal').value = activeDate || getTodayStr();
+                if (activeDivisi !== 'ALL') {
+                    document.getElementById('bkm-divisi').value = activeDivisi;
+                }
+                if (jobName && JOB_UNIT_RULES[jobName]) {
+                    document.getElementById('bkm-pekerjaan').value = jobName;
+                    onBkmJobChange();
+                }
+            }
+            navigateTo('input-bkm');
+        }
+
+        function openBhkFormPreset() {
+            if (!document.getElementById('bhk-id').value) {
+                document.getElementById('bhk-tanggal').value = activeDate || getTodayStr();
+                if (activeDivisi !== 'ALL') {
+                    document.getElementById('bhk-divisi').value = activeDivisi;
+                }
+            }
+            navigateTo('input-bhk');
+        }
+
+        function openValidationFiltered(statusFilter) {
+            document.getElementById('filter-sumber').value = 'ALL';
+            document.getElementById('filter-status').value = statusFilter;
+            document.getElementById('filter-keyword').value = '';
+            navigateTo('data-validasi');
+        }
+
+        function openValidationBySource(sourceType) {
+            document.getElementById('filter-tanggal').value = activeDate;
+            document.getElementById('filter-divisi').value = activeDivisi;
+            document.getElementById('filter-sumber').value = sourceType;
+            document.getElementById('filter-status').value = 'ALL';
+            document.getElementById('filter-keyword').value = '';
+            navigateTo('data-validasi');
+        }
+
+        function openDraftRevisiList() {
+            document.getElementById('filter-tanggal').value = '';
+            document.getElementById('filter-divisi').value = 'ALL';
+            document.getElementById('filter-sumber').value = 'ALL';
+            document.getElementById('filter-status').value = 'DRAFT_REVISI';
+            document.getElementById('filter-keyword').value = '';
+            navigateTo('data-validasi');
+        }
+
+        // Pencarian Cepat dari Kapsul Beranda
+        function submitQuickSearch(e) {
+            e.preventDefault();
+            const q = document.getElementById('home-search-input').value.trim();
+            document.getElementById('filter-tanggal').value = '';
+            document.getElementById('filter-divisi').value = 'ALL';
+            document.getElementById('filter-sumber').value = 'ALL';
+            document.getElementById('filter-status').value = 'ALL';
+            document.getElementById('filter-keyword').value = q;
+            document.getElementById('home-search-input').value = '';
+            navigateTo('data-validasi');
+        }
+
+        // Modal Pil Tanggal & Divisi Aktif
+        function openContextModal() {
+            document.getElementById('ctx-date-input').value = activeDate;
+            document.getElementById('ctx-divisi-input').value = activeDivisi;
+            const modal = document.getElementById('context-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeContextModal() {
+            const modal = document.getElementById('context-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function applyActiveContext() {
+            activeDate = document.getElementById('ctx-date-input').value || getTodayStr();
+            activeDivisi = document.getElementById('ctx-divisi-input').value || 'ALL';
+            document.getElementById('filter-tanggal').value = activeDate;
+            document.getElementById('filter-divisi').value = activeDivisi;
+            document.getElementById('rekap-tanggal').value = activeDate;
+            closeContextModal();
+            renderAll();
+            showToast(`Filter aktif: ${formatDateIndo(activeDate)} (${activeDivisi === 'ALL' ? 'Semua Divisi' : activeDivisi})`, 'info');
+        }
+
+        function resetActiveContext() {
+            activeDate = getTodayStr();
+            activeDivisi = 'ALL';
+            document.getElementById('ctx-date-input').value = activeDate;
+            document.getElementById('ctx-divisi-input').value = 'ALL';
+            document.getElementById('filter-tanggal').value = '';
+            document.getElementById('filter-divisi').value = 'ALL';
+            document.getElementById('rekap-tanggal').value = activeDate;
+            closeContextModal();
+            renderAll();
+            showToast('Filter direset ke Hari Ini & Semua Divisi.', 'info');
+        }
+
+        function showGuideModal() {
+            openModal({
+                title: 'Panduan e-BKM & e-BHK Digital (SLNE)',
+                message: `
+                    <ul class="space-y-2 text-xs text-brown-800 list-disc pl-4">
+                        <li><strong>Input BKM (Mandor):</strong> Mandor mencatat jumlah pekerja, HK, dan hasil kerja per blok, lalu <em>Simpan Draft BKM</em> atau <em>Submit BKM ke BHK</em>.</li>
+                        <li><strong>Input BHK (Krani Divisi):</strong> Krani Divisi membukukan data resmi BHK atau menekan <em>Tarik dari BKM Submitted</em> untuk mengesahkan kiriman Mandor.</li>
+                        <li><strong>Edit Terpisah:</strong> Tombol Edit pada baris BKM membuka Form BKM, sedangkan pada baris BHK membuka Form BHK.</li>
+                    </ul>
+                `,
+                confirmText: 'Mengerti'
+            });
+        }
+
+        // =====================================================================
+        // LOGIKA MODUL INPUT BKM (MANDOR)
+        // =====================================================================
+        function onBkmJobChange() {
+            const job = document.getElementById('bkm-pekerjaan').value;
+            const rule = JOB_UNIT_RULES[job];
+            if (rule) {
+                document.getElementById('bkm-satuan').value = rule.unit;
+                document.getElementById('bkm-unit-hint').innerHTML = rule.hint;
+            }
+        }
+
+        function saveBkm(targetStatus) {
+            const id = document.getElementById('bkm-id').value;
+            const tanggal = document.getElementById('bkm-tanggal').value;
+            const divisi = document.getElementById('bkm-divisi').value;
+            const blok = document.getElementById('bkm-blok').value.trim().toUpperCase();
+            const mandor = document.getElementById('bkm-mandor').value.trim();
+            const jumlahPekerja = parseInt(document.getElementById('bkm-pekerja').value, 10);
+            const pekerjaan = document.getElementById('bkm-pekerjaan').value;
+            const hk = parseFloat(document.getElementById('bkm-hk').value);
+            const hasil = parseFloat(document.getElementById('bkm-hasil').value);
+            const satuan = document.getElementById('bkm-satuan').value;
+            const keterangan = document.getElementById('bkm-keterangan').value.trim();
+
+            if (!tanggal || !divisi || !blok || !mandor || isNaN(jumlahPekerja) || jumlahPekerja < 1 || isNaN(hk) || hk <= 0 || isNaN(hasil) || hasil < 0) {
+                showToast('Lengkapi seluruh kolom wajib (*) pada Form BKM.', 'error');
+                return;
+            }
+
+            if (id) {
+                const idx = records.findIndex(r => r.id === id);
+                if (idx !== -1) {
+                    records[idx] = {
+                        ...records[idx],
+                        sourceType: 'BKM',
+                        tanggal, divisi, blok, mandor, jumlahPekerja, pekerjaan, hk, hasil, satuan, keterangan,
+                        status: targetStatus,
+                        catatanRevisi: targetStatus === 'Submitted' ? '' : records[idx].catatanRevisi
+                    };
+                    showToast(targetStatus === 'Submitted' ? 'Perubahan BKM berhasil di-Submit ke BHK!' : 'Draft BKM diperbarui.', 'success');
+                }
+            } else {
+                records.unshift({
+                    id: 'BKM-' + Date.now(),
+                    sourceType: 'BKM',
+                    tanggal, divisi, blok, mandor,
+                    krani: '',
+                    jumlahPekerja, pekerjaan, hk, hasil, satuan, keterangan,
+                    status: targetStatus,
+                    catatanRevisi: ''
+                });
+                showToast(targetStatus === 'Submitted' ? 'Data BKM berhasil di-Submit ke BHK!' : 'Data disimpan sebagai Draft BKM.', 'success');
+            }
+
+            saveStorage();
+            resetBkmForm(true);
+            renderAll();
+        }
+
+        function resetBkmForm(keepContext = false) {
+            document.getElementById('bkm-id').value = '';
+            const badge = document.getElementById('bkm-edit-badge');
+            badge.classList.add('hidden');
+            badge.classList.remove('flex');
+            document.getElementById('bkm-form-heading').innerHTML = `<i class="ph-fill ph-clipboard-text text-amber-700"></i><span>Formulir Buku Kerja Mandor (BKM)</span>`;
+
+            if (!keepContext) {
+                document.getElementById('bkm-tanggal').value = activeDate || getTodayStr();
+                document.getElementById('bkm-divisi').value = activeDivisi !== 'ALL' ? activeDivisi : 'Divisi 1';
+                document.getElementById('bkm-mandor').value = '';
+                document.getElementById('bkm-blok').value = '';
+            }
+            document.getElementById('bkm-pekerja').value = '1';
+            document.getElementById('bkm-hk').value = '1.0';
+            document.getElementById('bkm-hasil').value = '';
+            document.getElementById('bkm-keterangan').value = '';
+            onBkmJobChange();
+        }
+
+        // =====================================================================
+        // LOGIKA MODUL INPUT BHK (KRANI / BUKU HARIAN KEBUN)
+        // =====================================================================
+        function onBhkJobChange() {
+            const job = document.getElementById('bhk-pekerjaan').value;
+            const rule = JOB_UNIT_RULES[job];
+            if (rule) {
+                document.getElementById('bhk-satuan').value = rule.unit;
+                document.getElementById('bhk-unit-hint').innerHTML = rule.hint.replace('Rekomendasi satuan:', 'Rekomendasi satuan BHK:');
+            }
+        }
+
+        function saveBhk(forcedStatus) {
+            const id = document.getElementById('bhk-id').value;
+            const tanggal = document.getElementById('bhk-tanggal').value;
+            const divisi = document.getElementById('bhk-divisi').value;
+            const blok = document.getElementById('bhk-blok').value.trim().toUpperCase();
+            const krani = document.getElementById('bhk-krani').value.trim();
+            const mandor = document.getElementById('bhk-mandor').value.trim();
+            const jumlahPekerja = parseInt(document.getElementById('bhk-pekerja').value, 10) || 1;
+            const pekerjaan = document.getElementById('bhk-pekerjaan').value;
+            const hk = parseFloat(document.getElementById('bhk-hk').value);
+            const hasil = parseFloat(document.getElementById('bhk-hasil').value);
+            const satuan = document.getElementById('bhk-satuan').value;
+            const statusVal = forcedStatus || document.getElementById('bhk-status').value || 'Approved';
+            const keterangan = document.getElementById('bhk-keterangan').value.trim();
+
+            if (!tanggal || !divisi || !blok || !krani || isNaN(hk) || hk <= 0 || isNaN(hasil) || hasil < 0) {
+                showToast('Lengkapi Tanggal, Divisi, Blok, Nama Krani, Realisasi HK, dan Hasil Kerja pada Form BHK.', 'error');
+                return;
+            }
+
+            if (id) {
+                const idx = records.findIndex(r => r.id === id);
+                if (idx !== -1) {
+                    records[idx] = {
+                        ...records[idx],
+                        sourceType: 'BHK',
+                        tanggal, divisi, blok, krani, mandor, jumlahPekerja, pekerjaan, hk, hasil, satuan, keterangan,
+                        status: statusVal,
+                        catatanRevisi: statusVal === 'Approved' ? '' : records[idx].catatanRevisi
+                    };
+                    showToast('Perubahan data BHK berhasil disimpan!', 'success');
+                }
+            } else {
+                records.unshift({
+                    id: 'BHK-' + Date.now(),
+                    sourceType: 'BHK',
+                    tanggal, divisi, blok, mandor, krani, jumlahPekerja, pekerjaan, hk, hasil, satuan, keterangan,
+                    status: statusVal,
+                    catatanRevisi: ''
+                });
+                showToast(statusVal === 'Approved' ? 'Data BHK berhasil disimpan & disahkan!' : 'Data disimpan sebagai Draft BHK.', 'success');
+            }
+
+            saveStorage();
+            resetBhkForm(true);
+            renderAll();
+        }
+
+        function resetBhkForm(keepContext = false) {
+            document.getElementById('bhk-id').value = '';
+            const badge = document.getElementById('bhk-edit-badge');
+            badge.classList.add('hidden');
+            badge.classList.remove('flex');
+            document.getElementById('bhk-form-heading').innerHTML = `<i class="ph-fill ph-book-open-text text-emerald-800"></i><span>Formulir Buku Harian Kebun (BHK)</span>`;
+
+            if (!keepContext) {
+                document.getElementById('bhk-tanggal').value = activeDate || getTodayStr();
+                document.getElementById('bhk-divisi').value = activeDivisi !== 'ALL' ? activeDivisi : 'Divisi 1';
+                document.getElementById('bhk-blok').value = '';
+                document.getElementById('bhk-krani').value = '';
+                document.getElementById('bhk-mandor').value = '';
+            }
+            document.getElementById('bhk-pekerja').value = '1';
+            document.getElementById('bhk-hk').value = '1.0';
+            document.getElementById('bhk-hasil').value = '';
+            document.getElementById('bhk-status').value = 'Approved';
+            document.getElementById('bhk-keterangan').value = '';
+            onBhkJobChange();
+        }
+
+        // =====================================================================
+        // TARIK & VERIFIKASI BKM SUBMITTED MENJADI DATA SAH BHK
+        // =====================================================================
+        function openPullBkmModal() {
+            renderPullBkmList();
+            const modal = document.getElementById('pull-bkm-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closePullBkmModal() {
+            const modal = document.getElementById('pull-bkm-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderPullBkmList() {
+            const list = records.filter(r => r.sourceType === 'BKM' && r.status === 'Submitted');
+            document.getElementById('pull-modal-count').textContent = list.length;
+            const container = document.getElementById('pull-bkm-list');
+
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="py-10 text-center text-brown-600 text-xs">
+                        <i class="ph-fill ph-check-circle text-4xl text-emerald-600 block mx-auto mb-2"></i>
+                        <p class="font-extrabold text-sm text-brown-900">Semua kiriman BKM sudah diverifikasi!</p>
+                        <p class="mt-1">Tidak ada antrean BKM berstatus Submitted saat ini.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = list.map(r => `
+                <div class="bg-[#F8F5F1] border border-brown-200 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-extrabold">BKM</span>
+                            <span class="text-xs font-extrabold text-brown-900">${r.divisi} &bull; Blok ${escapeHtml(r.blok)}</span>
+                            <span class="text-[11px] text-brown-500">${formatDateIndo(r.tanggal)}</span>
+                        </div>
+                        <div class="text-sm font-extrabold text-[#3E2723] mt-1">${escapeHtml(r.pekerjaan)} (${formatNum(r.hasil)} ${escapeHtml(r.satuan)})</div>
+                        <div class="text-xs text-brown-700">Mandor: <strong>${escapeHtml(r.mandor)}</strong> &bull; ${r.jumlahPekerja || 1} Pekerja &bull; ${Number(r.hk).toFixed(2)} HK</div>
+                    </div>
+                    <div class="flex items-center gap-2 self-end sm:self-center">
+                        <button type="button" onclick="promptRevisi('${r.id}')" class="px-3 py-1.5 rounded-xl border border-rose-300 bg-rose-50 text-rose-800 hover:bg-rose-600 hover:text-white text-xs font-bold transition cursor-pointer">
+                            Revisi
+                        </button>
+                        <button type="button" onclick="promoteSingleBkmToBhk('${r.id}')" class="px-3.5 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-extrabold transition cursor-pointer">
+                            Sahkan ke BHK
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function promoteSingleBkmToBhk(id) {
+            const idx = records.findIndex(r => r.id === id);
+            if (idx === -1) return;
+            const kraniName = document.getElementById('pull-krani-input').value.trim();
+            records[idx].sourceType = 'BHK';
+            records[idx].status = 'Approved';
+            records[idx].catatanRevisi = '';
+            if (kraniName) {
+                records[idx].krani = kraniName;
+            } else if (!records[idx].krani) {
+                records[idx].krani = 'Krani Divisi';
+            }
+            saveStorage();
+            renderAll();
+            renderPullBkmList();
+            showToast(`BKM Blok ${records[idx].blok} disahkan menjadi data BHK!`, 'success');
+        }
+
+        function approveAllSubmittedBkm() {
+            const targets = records.filter(r => r.sourceType === 'BKM' && r.status === 'Submitted');
+            if (targets.length === 0) {
+                showToast('Tidak ada kiriman BKM Submitted.', 'info');
+                return;
+            }
+            const kraniName = document.getElementById('pull-krani-input').value.trim() || 'Krani Divisi';
+            records.forEach(r => {
+                if (r.sourceType === 'BKM' && r.status === 'Submitted') {
+                    r.sourceType = 'BHK';
+                    r.status = 'Approved';
+                    r.catatanRevisi = '';
+                    if (!r.krani) r.krani = kraniName;
+                }
+            });
+            saveStorage();
+            renderAll();
+            closePullBkmModal();
+            showToast(`${targets.length} kiriman BKM berhasil disahkan ke Buku Harian Kebun (BHK)!`, 'success');
+        }
+
+        // =====================================================================
+        // EDIT OTOMATIS KE FORM ASAL (BKM -> FORM BKM, BHK -> FORM BHK)
+        // =====================================================================
+        function editRecord(id) {
+            const rec = records.find(r => r.id === id);
+            if (!rec) return;
+
+            if (rec.sourceType === 'BHK') {
+                document.getElementById('bhk-id').value = rec.id;
+                document.getElementById('bhk-tanggal').value = rec.tanggal;
+                document.getElementById('bhk-divisi').value = rec.divisi;
+                document.getElementById('bhk-blok').value = rec.blok;
+                document.getElementById('bhk-krani').value = rec.krani || '';
+                document.getElementById('bhk-mandor').value = rec.mandor || '';
+                document.getElementById('bhk-pekerja').value = rec.jumlahPekerja || 1;
+                document.getElementById('bhk-pekerjaan').value = JOB_UNIT_RULES[rec.pekerjaan] ? rec.pekerjaan : 'Panen TBS';
+                document.getElementById('bhk-hk').value = rec.hk;
+                document.getElementById('bhk-hasil').value = rec.hasil;
+                document.getElementById('bhk-satuan').value = rec.satuan;
+                document.getElementById('bhk-status').value = rec.status === 'Draft' ? 'Draft' : 'Approved';
+                document.getElementById('bhk-keterangan').value = rec.keterangan || '';
+
+                const badge = document.getElementById('bhk-edit-badge');
+                badge.classList.remove('hidden');
+                badge.classList.add('flex');
+                document.getElementById('bhk-form-heading').innerHTML = `<i class="ph-fill ph-pencil-simple text-emerald-700"></i><span>Edit Data BHK (${rec.divisi} Blok ${escapeHtml(rec.blok)})</span>`;
+                navigateTo('input-bhk');
+                showToast(`Data BHK Blok ${rec.blok} dibuka di Form Input BHK.`, 'info');
+            } else {
+                document.getElementById('bkm-id').value = rec.id;
+                document.getElementById('bkm-tanggal').value = rec.tanggal;
+                document.getElementById('bkm-divisi').value = rec.divisi;
+                document.getElementById('bkm-blok').value = rec.blok;
+                document.getElementById('bkm-mandor').value = rec.mandor || '';
+                document.getElementById('bkm-pekerja').value = rec.jumlahPekerja || 1;
+                document.getElementById('bkm-pekerjaan').value = JOB_UNIT_RULES[rec.pekerjaan] ? rec.pekerjaan : 'Panen TBS';
+                document.getElementById('bkm-hk').value = rec.hk;
+                document.getElementById('bkm-hasil').value = rec.hasil;
+                document.getElementById('bkm-satuan').value = rec.satuan;
+                document.getElementById('bkm-keterangan').value = rec.keterangan || '';
+
+                const badge = document.getElementById('bkm-edit-badge');
+                badge.classList.remove('hidden');
+                badge.classList.add('flex');
+                document.getElementById('bkm-form-heading').innerHTML = `<i class="ph-fill ph-pencil-simple text-amber-700"></i><span>Edit Data BKM (${rec.divisi} Blok ${escapeHtml(rec.blok)})</span>`;
+                navigateTo('input-bkm');
+                showToast(`Data BKM Blok ${rec.blok} dibuka di Form Input BKM.`, 'info');
+            }
+        }
+
+        function quickSubmitBkm(id) {
+            const idx = records.findIndex(r => r.id === id);
+            if (idx === -1) return;
+            records[idx].status = 'Submitted';
+            records[idx].catatanRevisi = '';
+            saveStorage();
+            renderAll();
+            showToast(`BKM Blok ${records[idx].blok} di-Submit ke BHK!`, 'success');
+        }
+
+        function approveRecord(id) {
+            const idx = records.findIndex(r => r.id === id);
+            if (idx === -1) return;
+            records[idx].status = 'Approved';
+            records[idx].catatanRevisi = '';
+            saveStorage();
+            renderAll();
+            showToast(`Catatan ${records[idx].sourceType} Blok ${records[idx].blok} disetujui (Approved).`, 'success');
+        }
+
+        function promptRevisi(id) {
+            const rec = records.find(r => r.id === id);
+            if (!rec) return;
+
+            openModal({
+                title: `Kembalikan ${rec.sourceType} untuk Revisi`,
+                message: `Tuliskan alasan revisi untuk <strong>${rec.sourceType} ${rec.divisi} Blok ${escapeHtml(rec.blok)}</strong> (${escapeHtml(rec.pekerjaan)}):`,
+                showInput: true,
+                initialInputValue: rec.catatanRevisi || '',
+                confirmText: 'Simpan Revisi',
+                onConfirm: (note) => {
+                    const clean = note.trim();
+                    if (!clean) {
+                        showToast('Alasan revisi wajib diisi.', 'error');
+                        return false;
+                    }
+                    rec.status = 'Revisi';
+                    rec.catatanRevisi = clean;
+                    saveStorage();
+                    renderAll();
+                    if (!document.getElementById('pull-bkm-modal').classList.contains('hidden')) {
+                        renderPullBkmList();
+                    }
+                    showToast('Status diubah menjadi Revisi.', 'warning');
+                    return true;
+                }
+            });
+        }
+
+        function deleteRecord(id) {
+            const rec = records.find(r => r.id === id);
+            if (!rec) return;
+
+            openModal({
+                title: `Hapus Catatan ${rec.sourceType}`,
+                message: `Yakin ingin menghapus catatan <strong>${rec.sourceType}</strong> (${rec.divisi} Blok ${escapeHtml(rec.blok)} &mdash; ${escapeHtml(rec.pekerjaan)})?`,
+                confirmText: 'Ya, Hapus',
+                isDanger: true,
+                onConfirm: () => {
+                    records = records.filter(r => r.id !== id);
+                    saveStorage();
+                    renderAll();
+                    showToast('Catatan berhasil dihapus.', 'info');
+                }
+            });
+        }
+
+        function confirmResetSeedData() {
+            openModal({
+                title: 'Muat Ulang Data Contoh SLNE',
+                message: 'Data saat ini akan diganti dengan data contoh awal BKM & BHK PT Mitrakarya Agroindo - Sulin Estate (SLNE). Lanjutkan?',
+                confirmText: 'Ya, Muat Ulang',
+                onConfirm: () => {
+                    records = createSeedData();
+                    saveStorage();
+                    renderAll();
+                    showToast('Data contoh SLNE berhasil dimuat ulang.', 'success');
+                }
+            });
+        }
+
+        // =====================================================================
+        // RENDER TAMPILAN BERANDA, TABEL BKM, TABEL BHK, VALIDASI, & REKAP
+        // =====================================================================
+        function getSourceBadge(src) {
+            return src === 'BHK'
+                ? `<span class="inline-block px-2 py-0.5 rounded text-[10px] font-extrabold bg-emerald-100 text-emerald-950 border border-emerald-300">BHK</span>`
+                : `<span class="inline-block px-2 py-0.5 rounded text-[10px] font-extrabold bg-amber-100 text-amber-950 border border-amber-300">BKM</span>`;
+        }
+
+        function getStatusBadge(status) {
+            const map = {
+                'Draft': 'bg-stone-200 text-stone-800 border-stone-300',
+                'Submitted': 'bg-amber-100 text-amber-900 border-amber-300',
+                'Approved': 'bg-emerald-100 text-emerald-900 border-emerald-300',
+                'Revisi': 'bg-rose-100 text-rose-900 border-rose-300'
+            };
+            return `<span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${map[status] || 'bg-gray-100 text-gray-800'}">${status}</span>`;
+        }
+
+        function renderHome() {
+            const today = getTodayStr();
+            const isToday = activeDate === today;
+            const dateText = isToday ? `Hari Ini: ${formatDateIndo(activeDate)}` : formatDateIndo(activeDate);
+            const divText = activeDivisi === 'ALL' ? 'Semua Divisi' : activeDivisi;
+
+            document.getElementById('home-pill-label').textContent = `${dateText} • ${divText}`;
+
+            const ctxRecords = records.filter(r => {
+                if (activeDate && r.tanggal !== activeDate) return false;
+                if (activeDivisi !== 'ALL' && r.divisi !== activeDivisi) return false;
+                return true;
+            });
+
+            const bkmCount = ctxRecords.filter(r => r.sourceType === 'BKM').length;
+            const bhkCount = ctxRecords.filter(r => r.sourceType === 'BHK').length;
+            const totalHk = ctxRecords.reduce((s, r) => s + Number(r.hk || 0), 0);
+            const pendingOrRev = ctxRecords.filter(r => r.status === 'Submitted' || r.status === 'Revisi').length;
+
+            document.getElementById('stat-home-bkm').textContent = bkmCount;
+            document.getElementById('stat-home-bhk').textContent = bhkCount;
+            document.getElementById('stat-home-hk').textContent = totalHk.toFixed(1);
+            document.getElementById('stat-home-pending').textContent = pendingOrRev;
+
+            // Badge global
+            const allSubmitted = records.filter(r => r.status === 'Submitted').length;
+            const allDraftOrRev = records.filter(r => r.status === 'Draft' || r.status === 'Revisi').length;
+            const submittedBkm = records.filter(r => r.sourceType === 'BKM' && r.status === 'Submitted').length;
+
+            document.getElementById('home-quick-pull-count').textContent = submittedBkm;
+            document.getElementById('bhk-pull-badge').textContent = submittedBkm;
+
+            const bellBadge = document.getElementById('badge-bell-pending');
+            const gridPending = document.getElementById('badge-grid-pending');
+            const navDot = document.getElementById('nav-pending-dot');
+
+            if (allSubmitted > 0) {
+                bellBadge.textContent = allSubmitted;
+                bellBadge.classList.remove('hidden');
+                gridPending.textContent = allSubmitted;
+                gridPending.classList.remove('hidden');
+                navDot.classList.remove('hidden');
+            } else {
+                bellBadge.classList.add('hidden');
+                gridPending.classList.add('hidden');
+                navDot.classList.add('hidden');
+            }
+
+            const gridRev = document.getElementById('badge-grid-revisi');
+            if (allDraftOrRev > 0) {
+                gridRev.textContent = allDraftOrRev;
+                gridRev.classList.remove('hidden');
+            } else {
+                gridRev.classList.add('hidden');
+            }
+
+            // Update info penyimpanan halaman Ekspor
+            document.getElementById('storage-info-bkm').textContent = `${records.filter(r => r.sourceType === 'BKM').length} Catatan`;
+            document.getElementById('storage-info-bhk').textContent = `${records.filter(r => r.sourceType === 'BHK').length} Catatan`;
+        }
+
+        function renderBkmTable() {
+            const tbody = document.getElementById('bkm-only-tbody');
+            const list = records.filter(r => r.sourceType === 'BKM').sort((a, b) => {
+                const prio = { 'Revisi': 1, 'Draft': 2, 'Submitted': 3, 'Approved': 4 };
+                return (prio[a.status] || 5) - (prio[b.status] || 5);
+            });
+            document.getElementById('bkm-table-count').textContent = `${list.length} BKM`;
+
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-brown-500">Belum ada data BKM tersimpan.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = list.map(r => `
+                <tr class="hover:bg-amber-50/40 align-top">
+                    <td class="py-3 px-4 whitespace-nowrap font-medium text-brown-800">${formatDateIndo(r.tanggal)}</td>
+                    <td class="py-3 px-4 whitespace-nowrap">
+                        <span class="font-extrabold text-brown-900">${r.divisi}</span>
+                        <span class="ml-1 text-xs bg-amber-100 text-amber-950 px-1.5 py-0.5 rounded font-mono font-bold">Blok ${escapeHtml(r.blok)}</span>
+                    </td>
+                    <td class="py-3 px-4">
+                        <div class="font-bold text-brown-900">${escapeHtml(r.mandor)}</div>
+                        <div class="text-xs text-brown-600">${r.jumlahPekerja || 1} Pekerja</div>
+                    </td>
+                    <td class="py-3 px-4 font-semibold text-brown-900">${escapeHtml(r.pekerjaan)}</td>
+                    <td class="py-3 px-4 text-right whitespace-nowrap">
+                        <div class="font-extrabold text-brown-950">${Number(r.hk).toFixed(2)} HK</div>
+                        <div class="text-xs text-brown-600">${formatNum(r.hasil)} ${escapeHtml(r.satuan)}</div>
+                    </td>
+                    <td class="py-3 px-4 max-w-xs">
+                        ${getStatusBadge(r.status)}
+                        ${r.catatanRevisi ? `<div class="mt-1.5 p-2 rounded-lg bg-rose-50 border border-rose-200 text-[11px] text-rose-800"><strong>Revisi:</strong> ${escapeHtml(r.catatanRevisi)}</div>` : ''}
+                    </td>
+                    <td class="py-3 px-4 text-center whitespace-nowrap">
+                        <div class="inline-flex items-center gap-1.5">
+                            <button type="button" onclick="editRecord('${r.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-100 text-amber-950 hover:bg-amber-700 hover:text-white text-xs font-bold border border-amber-300 transition">Edit</button>
+                            ${(r.status === 'Draft' || r.status === 'Revisi') ? `<button type="button" onclick="quickSubmitBkm('${r.id}')" class="px-2.5 py-1.5 rounded-lg bg-[#3E2723] text-white hover:bg-[#5D4037] text-xs font-bold transition">Submit</button>` : ''}
+                            <button type="button" onclick="deleteRecord('${r.id}')" class="p-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-600 hover:text-white border border-rose-200 transition"><i class="ph-bold ph-trash"></i></button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderBhkTable() {
+            const tbody = document.getElementById('bhk-only-tbody');
+            const list = records.filter(r => r.sourceType === 'BHK');
+            document.getElementById('bhk-table-count').textContent = `${list.length} BHK`;
+
+            if (list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-brown-500">Belum ada data BHK tersimpan.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = list.map(r => `
+                <tr class="hover:bg-emerald-50/40 align-top">
+                    <td class="py-3 px-4 whitespace-nowrap font-medium text-brown-800">${formatDateIndo(r.tanggal)}</td>
+                    <td class="py-3 px-4 whitespace-nowrap">
+                        <span class="font-extrabold text-brown-900">${r.divisi}</span>
+                        <span class="ml-1 text-xs bg-emerald-100 text-emerald-950 px-1.5 py-0.5 rounded font-mono font-bold">Blok ${escapeHtml(r.blok)}</span>
+                    </td>
+                    <td class="py-3 px-4">
+                        <div class="font-bold text-emerald-950">Krani: ${escapeHtml(r.krani || '-')}</div>
+                        <div class="text-xs text-brown-600">Mandor: ${r.mandor ? escapeHtml(r.mandor) : '-'} (${r.jumlahPekerja || 1} Org)</div>
+                    </td>
+                    <td class="py-3 px-4 font-semibold text-brown-900">${escapeHtml(r.pekerjaan)}</td>
+                    <td class="py-3 px-4 text-right whitespace-nowrap">
+                        <div class="font-extrabold text-brown-950">${Number(r.hk).toFixed(2)} HK</div>
+                        <div class="text-xs text-brown-600">${formatNum(r.hasil)} ${escapeHtml(r.satuan)}</div>
+                    </td>
+                    <td class="py-3 px-4">${getStatusBadge(r.status)}</td>
+                    <td class="py-3 px-4 text-center whitespace-nowrap">
+                        <div class="inline-flex items-center gap-1.5">
+                            <button type="button" onclick="editRecord('${r.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-100 text-emerald-950 hover:bg-emerald-800 hover:text-white text-xs font-bold border border-emerald-300 transition">Edit</button>
+                            ${r.status !== 'Approved' ? `<button type="button" onclick="approveRecord('${r.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-800 text-white hover:bg-emerald-900 text-xs font-bold transition">Sahkan</button>` : ''}
+                            <button type="button" onclick="deleteRecord('${r.id}')" class="p-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-600 hover:text-white border border-rose-200 transition"><i class="ph-bold ph-trash"></i></button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function clearValidationDate() {
+            document.getElementById('filter-tanggal').value = '';
+            renderValidationTable();
+        }
+
+        function getFilteredValidationList() {
+            const fDate = document.getElementById('filter-tanggal').value;
+            const fDiv = document.getElementById('filter-divisi').value;
+            const fSrc = document.getElementById('filter-sumber').value;
+            const fStat = document.getElementById('filter-status').value;
+            const fKey = document.getElementById('filter-keyword').value.trim().toLowerCase();
+
+            return records.filter(r => {
+                if (fDate && r.tanggal !== fDate) return false;
+                if (fDiv !== 'ALL' && r.divisi !== fDiv) return false;
+                if (fSrc !== 'ALL' && r.sourceType !== fSrc) return false;
+                if (fStat === 'PENDING_OR_REVISI') {
+                    if (r.status !== 'Submitted' && r.status !== 'Revisi') return false;
+                } else if (fStat === 'DRAFT_REVISI') {
+                    if (r.status !== 'Draft' && r.status !== 'Revisi') return false;
+                } else if (fStat !== 'ALL' && r.status !== fStat) {
+                    return false;
+                }
+                if (fKey) {
+                    const hay = `${r.mandor} ${r.krani} ${r.blok} ${r.divisi} ${r.pekerjaan} ${r.keterangan}`.toLowerCase();
+                    if (!hay.includes(fKey)) return false;
+                }
+                return true;
+            });
+        }
+
+        function renderValidationTable() {
+            const filtered = getFilteredValidationList();
+            const tbody = document.getElementById('validation-tbody');
+            const totalHk = filtered.reduce((s, r) => s + Number(r.hk || 0), 0);
+
+            document.getElementById('val-table-summary').textContent = `${filtered.length} Catatan • ${totalHk.toFixed(2)} HK`;
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="10" class="py-10 text-center text-brown-500">Tidak ada data BKM atau BHK yang sesuai kriteria filter.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(r => {
+                const pic = r.sourceType === 'BHK'
+                    ? `<div class="font-bold text-emerald-950">Krani: ${escapeHtml(r.krani || '-')}</div>${r.mandor ? `<div class="text-xs text-brown-600">Mandor: ${escapeHtml(r.mandor)}</div>` : ''}`
+                    : `<div class="font-bold text-brown-900">Mandor: ${escapeHtml(r.mandor || '-')}</div>`;
+
+                return `
+                    <tr class="hover:bg-[#F8F5F1] align-top">
+                        <td class="py-3 px-4 whitespace-nowrap">
+                            <div>${getSourceBadge(r.sourceType)}</div>
+                            <div class="text-xs font-medium text-brown-700 mt-1">${formatDateIndo(r.tanggal)}</div>
+                        </td>
+                        <td class="py-3 px-4 whitespace-nowrap">
+                            <div class="font-extrabold text-brown-900">${r.divisi}</div>
+                            <span class="inline-block mt-0.5 text-xs font-mono font-bold bg-[#EFEBE9] text-[#3E2723] px-2 py-0.5 rounded">Blok ${escapeHtml(r.blok)}</span>
+                        </td>
+                        <td class="py-3 px-4 whitespace-nowrap">${pic}</td>
+                        <td class="py-3 px-4 font-semibold text-brown-900">${escapeHtml(r.pekerjaan)}</td>
+                        <td class="py-3 px-4 text-center font-bold text-brown-800 whitespace-nowrap">${r.jumlahPekerja || 1} Org</td>
+                        <td class="py-3 px-4 text-right font-extrabold text-brown-950 whitespace-nowrap">${Number(r.hk).toFixed(2)}</td>
+                        <td class="py-3 px-4 text-right font-extrabold text-brown-950 whitespace-nowrap">${formatNum(r.hasil)} <span class="text-xs font-normal text-brown-600">${escapeHtml(r.satuan)}</span></td>
+                        <td class="py-3 px-4 max-w-xs">
+                            <div class="text-xs text-brown-700">${r.keterangan ? escapeHtml(r.keterangan) : '-'}</div>
+                            ${r.catatanRevisi ? `<div class="mt-1 p-1.5 rounded-lg bg-rose-50 border border-rose-200 text-[11px] text-rose-800"><strong>Revisi:</strong> ${escapeHtml(r.catatanRevisi)}</div>` : ''}
+                        </td>
+                        <td class="py-3 px-4 text-center whitespace-nowrap">${getStatusBadge(r.status)}</td>
+                        <td class="py-3 px-4 text-center whitespace-nowrap no-print">
+                            <div class="inline-flex items-center gap-1">
+                                ${r.status !== 'Approved' ? `<button type="button" onclick="approveRecord('${r.id}')" title="Approve" class="p-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white border border-emerald-200 transition"><i class="ph-bold ph-check"></i></button>` : ''}
+                                <button type="button" onclick="promptRevisi('${r.id}')" title="Revisi" class="p-1.5 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-600 hover:text-white border border-amber-200 transition"><i class="ph-bold ph-arrow-u-up-left"></i></button>
+                                <button type="button" onclick="editRecord('${r.id}')" title="Edit di Form ${r.sourceType}" class="p-1.5 rounded-lg bg-[#EFEBE9] text-[#3E2723] hover:bg-[#5D4037] hover:text-white border border-brown-300 transition"><i class="ph-bold ph-pencil-simple"></i></button>
+                                <button type="button" onclick="deleteRecord('${r.id}')" title="Hapus" class="p-1.5 rounded-lg bg-rose-50 text-rose-700 hover:bg-rose-600 hover:text-white border border-rose-200 transition"><i class="ph-bold ph-trash"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // =====================================================================
+        // RENDER REKAPITULASI PER DIVISI (DIVISI 1 - 4)
+        // =====================================================================
+        function clearRekapDate() {
+            document.getElementById('rekap-tanggal').value = '';
+            renderDivisionSummary();
+        }
+
+        function getDivisionMatrix(selectedDate) {
+            const pool = selectedDate ? records.filter(r => r.tanggal === selectedDate) : records;
+            const valid = pool.filter(r => r.status === 'Approved' || r.status === 'Submitted');
+            const map = {};
+
+            valid.forEach(r => {
+                const key = `${r.divisi}||${r.pekerjaan}||${r.satuan}`;
+                if (!map[key]) {
+                    map[key] = {
+                        divisi: r.divisi,
+                        pekerjaan: r.pekerjaan,
+                        satuan: r.satuan,
+                        hkBkm: 0,
+                        hkBhk: 0,
+                        totalHk: 0,
+                        totalHasil: 0
+                    };
+                }
+                const hkVal = Number(r.hk || 0);
+                if (r.sourceType === 'BHK') {
+                    map[key].hkBhk += hkVal;
+                } else {
+                    map[key].hkBkm += hkVal;
+                }
+                map[key].totalHk += hkVal;
+                map[key].totalHasil += Number(r.hasil || 0);
+            });
+
+            return Object.values(map).sort((a, b) => a.divisi.localeCompare(b.divisi) || a.pekerjaan.localeCompare(b.pekerjaan));
+        }
+
+        function renderDivisionSummary() {
+            const selectedDate = document.getElementById('rekap-tanggal').value;
+            const divisions = ['Divisi 1', 'Divisi 2', 'Divisi 3', 'Divisi 4'];
+            const cardsGrid = document.getElementById('division-cards-grid');
+            const matrixTbody = document.getElementById('rekap-matrix-tbody');
+
+            const pool = selectedDate ? records.filter(r => r.tanggal === selectedDate) : records;
+
+            cardsGrid.innerHTML = divisions.map(divName => {
+                const divRows = pool.filter(r => r.divisi === divName);
+                const validRows = divRows.filter(r => r.status === 'Approved' || r.status === 'Submitted');
+
+                const bkmRows = validRows.filter(r => r.sourceType === 'BKM');
+                const bhkRows = validRows.filter(r => r.sourceType === 'BHK');
+
+                const hkBkm = bkmRows.reduce((s, r) => s + Number(r.hk || 0), 0);
+                const hkBhk = bhkRows.reduce((s, r) => s + Number(r.hk || 0), 0);
+                const totalHk = hkBkm + hkBhk;
+
+                const unitMap = {};
+                validRows.forEach(r => {
+                    const u = r.satuan || 'Unit';
+                    unitMap[u] = (unitMap[u] || 0) + Number(r.hasil || 0);
+                });
+
+                const unitBadges = Object.keys(unitMap).length > 0
+                    ? Object.entries(unitMap).map(([u, v]) => `
+                        <span class="inline-flex items-center gap-1 bg-[#EFEBE9] text-[#3E2723] px-2.5 py-1 rounded-lg text-xs font-extrabold border border-brown-200">
+                            ${formatNum(v)} <span class="text-brown-600 font-semibold">${u}</span>
+                        </span>
+                    `).join(' ')
+                    : '<span class="text-xs text-brown-400 italic">Belum ada hasil kerja valid</span>';
+
+                return `
+                    <div class="bg-white rounded-2xl shadow-sm border border-brown-200 overflow-hidden">
+                        <div class="bg-[#3E2723] text-white px-4 py-3 flex items-center justify-between">
+                            <div>
+                                <h3 class="font-extrabold text-sm sm:text-base">${divName}</h3>
+                                <p class="text-[11px] text-amber-100">Sulin Estate (SLNE)</p>
+                            </div>
+                            <div class="text-right">
+                                <div class="text-[10px] uppercase text-amber-200">Total HK Valid</div>
+                                <div class="text-lg font-extrabold text-white">${totalHk.toFixed(2)} HK</div>
+                            </div>
+                        </div>
+                        <div class="p-4 space-y-3">
+                            <div>
+                                <div class="text-[11px] font-bold uppercase text-brown-500 mb-1.5">Total Hasil Kerja per Satuan</div>
+                                <div class="flex flex-wrap gap-1.5">${unitBadges}</div>
+                            </div>
+                            <div class="pt-2.5 border-t border-brown-100 grid grid-cols-2 gap-2 text-center">
+                                <div class="bg-amber-50 border border-amber-200 rounded-xl p-2">
+                                    <div class="text-[10px] font-bold text-amber-900">HK BKM (${bkmRows.length} Entri)</div>
+                                    <div class="text-sm font-extrabold text-amber-950">${hkBkm.toFixed(2)} HK</div>
+                                </div>
+                                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2">
+                                    <div class="text-[10px] font-bold text-emerald-900">HK BHK (${bhkRows.length} Entri)</div>
+                                    <div class="text-sm font-extrabold text-emerald-950">${hkBhk.toFixed(2)} HK</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const matrixRows = getDivisionMatrix(selectedDate);
+            if (matrixRows.length === 0) {
+                matrixTbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-brown-500">Belum ada data valid (Submitted / Approved) pada tanggal terpilih.</td></tr>`;
+            } else {
+                matrixTbody.innerHTML = matrixRows.map(m => `
+                    <tr class="hover:bg-[#F8F5F1]">
+                        <td class="py-3 px-4 font-extrabold text-brown-900">${m.divisi}</td>
+                        <td class="py-3 px-4 font-medium text-brown-800">${escapeHtml(m.pekerjaan)}</td>
+                        <td class="py-3 px-4 text-right font-bold text-amber-800">${m.hkBkm.toFixed(2)}</td>
+                        <td class="py-3 px-4 text-right font-bold text-emerald-800">${m.hkBhk.toFixed(2)}</td>
+                        <td class="py-3 px-4 text-right font-extrabold text-[#3E2723]">${m.totalHk.toFixed(2)}</td>
+                        <td class="py-3 px-4 text-right font-extrabold text-brown-950">${formatNum(m.totalHasil)}</td>
+                        <td class="py-3 px-4 font-semibold text-brown-600">${escapeHtml(m.satuan)}</td>
+                    </tr>
+                `).join('');
+            }
+        }
+
+        // =====================================================================
+        // EKSPOR EXCEL (.XLSX) 3 SHEET TERPISAH & CETAK PDF RESMI
+        // =====================================================================
+        function exportAllThreeSheetsExcel() {
+            if (typeof XLSX === 'undefined') {
+                showToast('Library SheetJS Excel belum siap.', 'error');
+                return;
+            }
+            if (records.length === 0) {
+                showToast('Belum ada data untuk diekspor.', 'warning');
+                return;
+            }
+
+            const bkmData = records.filter(r => r.sourceType === 'BKM').map((r, i) => ({
+                'No': i + 1,
+                'Tanggal': r.tanggal,
+                'Divisi': r.divisi,
+                'Blok': r.blok,
+                'Nama Mandor': r.mandor || '-',
+                'Jumlah Pekerja': Number(r.jumlahPekerja || 1),
+                'Jenis Pekerjaan': r.pekerjaan,
+                'Jumlah HK': Number(r.hk),
+                'Hasil Kerja': Number(r.hasil),
+                'Satuan': r.satuan,
+                'Status': r.status,
+                'Keterangan Lapangan': r.keterangan || '',
+                'Catatan Revisi': r.catatanRevisi || ''
+            }));
+
+            const bhkData = records.filter(r => r.sourceType === 'BHK').map((r, i) => ({
+                'No': i + 1,
+                'Tanggal': r.tanggal,
+                'Divisi': r.divisi,
+                'Blok': r.blok,
+                'Nama Krani BHK': r.krani || '-',
+                'Mandor Terkait': r.mandor || '-',
+                'Jumlah Pekerja': Number(r.jumlahPekerja || 1),
+                'Jenis Pekerjaan': r.pekerjaan,
+                'Realisasi HK': Number(r.hk),
+                'Realisasi Hasil Kerja': Number(r.hasil),
+                'Satuan': r.satuan,
+                'Status Validasi': r.status,
+                'Catatan Administrasi': r.keterangan || ''
+            }));
+
+            const rekapData = getDivisionMatrix('').map((m, i) => ({
+                'No': i + 1,
+                'Divisi': m.divisi,
+                'Jenis Pekerjaan': m.pekerjaan,
+                'HK BKM (Mandor)': Number(m.hkBkm.toFixed(2)),
+                'HK BHK (Krani Divisi)': Number(m.hkBhk.toFixed(2)),
+                'Total HK': Number(m.totalHk.toFixed(2)),
+                'Total Hasil Kerja': Number(m.totalHasil),
+                'Satuan': m.satuan
+            }));
+
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(bkmData.length ? bkmData : [{ Info: 'Belum ada data BKM' }]), 'Data_BKM');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(bhkData.length ? bhkData : [{ Info: 'Belum ada data BHK' }]), 'Data_BHK');
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rekapData.length ? rekapData : [{ Info: 'Belum ada data rekap' }]), 'Rekap_Divisi');
+
+            const fileName = `eBKM_eBHK_SLNE_${getTodayStr()}.xlsx`;
+            XLSX.writeFile(wb, fileName);
+            showToast(`File Excel 3 Sheet "${fileName}" berhasil diunduh!`, 'success');
+        }
+
+        function printOfficialPdf(mode) {
+            const nowStr = new Date().toLocaleDateString('id-ID', {
+                day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'
+            });
+            document.getElementById('print-timestamp').textContent = `Dicetak: ${nowStr} WIB`;
+
+            if (mode === 'DATA_VALIDASI') {
+                const fDate = document.getElementById('filter-tanggal').value || 'Semua Tanggal';
+                const fDiv = document.getElementById('filter-divisi').value === 'ALL' ? 'Semua Divisi' : document.getElementById('filter-divisi').value;
+                const fSrc = document.getElementById('filter-sumber').value === 'ALL' ? 'BKM & BHK' : document.getElementById('filter-sumber').value;
+                document.getElementById('print-doc-title').textContent = 'BUKU KERJA MANDOR (BKM) & BUKU HARIAN KEBUN (BHK)';
+                document.getElementById('print-doc-subtitle').textContent = `Periode: ${fDate} | ${fDiv} | Dokumen: ${fSrc}`;
+            } else {
+                const rDate = document.getElementById('rekap-tanggal').value || 'Semua Tanggal';
+                document.getElementById('print-doc-title').textContent = 'REKAPITULASI REALISASI BKM & BHK PER DIVISI (DIVISI 1 - 4)';
+                document.getElementById('print-doc-subtitle').textContent = `Periode Tanggal: ${rDate}`;
+            }
+
+            window.print();
+        }
+
+        function renderAll() {
+            renderHome();
+            renderBkmTable();
+            renderBhkTable();
+            renderValidationTable();
+            renderDivisionSummary();
+        }
+
+        // =====================================================================
+        // UTILITAS FORMAT, TOAST, & MODAL
+        // =====================================================================
+        function formatNum(val) {
+            const n = Number(val);
+            if (isNaN(n)) return '0';
+            return Number.isInteger(n)
+                ? n.toLocaleString('id-ID')
+                : n.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function formatDateIndo(str) {
+            if (!str) return '-';
+            const p = str.split('-');
+            if (p.length !== 3) return str;
+            const bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            return `${p[2]} ${bulan[parseInt(p[1], 10) - 1] || p[1]} ${p[0]}`;
+        }
+
+        function escapeHtml(s) {
+            if (!s) return '';
+            return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const theme = {
+                success: 'bg-emerald-900 text-white border-emerald-700',
+                error: 'bg-rose-900 text-white border-rose-700',
+                warning: 'bg-amber-800 text-white border-amber-600',
+                info: 'bg-[#3E2723] text-white border-[#5D4037]'
+            };
+            el.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 rounded-xl shadow-lg border text-xs sm:text-sm font-bold transition-all duration-300 translate-y-2 opacity-0 ${theme[type] || theme.info}`;
+            el.innerHTML = `<i class="ph-fill ph-info text-base shrink-0"></i><span>${msg}</span>`;
+            container.appendChild(el);
+            requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                el.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => el.remove(), 300);
+            }, 3000);
+        }
+
+        function openModal({ title, message, showInput = false, initialInputValue = '', confirmText = 'Ya, Lanjutkan', isDanger = false, onConfirm }) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-message').innerHTML = message;
+            const inpWrap = document.getElementById('modal-input-container');
+            const inp = document.getElementById('modal-input');
+            if (showInput) {
+                inpWrap.classList.remove('hidden');
+                inp.value = initialInputValue;
+            } else {
+                inpWrap.classList.add('hidden');
+                inp.value = '';
+            }
+            const btn = document.getElementById('modal-confirm-btn');
+            btn.textContent = confirmText;
+            btn.className = isDanger
+                ? 'px-5 py-2 rounded-xl bg-rose-700 text-white text-xs sm:text-sm font-bold hover:bg-rose-800 transition'
+                : 'px-5 py-2 rounded-xl bg-[#3E2723] text-white text-xs sm:text-sm font-bold hover:bg-[#5D4037] transition';
+
+            modalConfirmHandler = onConfirm;
+            const modal = document.getElementById('custom-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('custom-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            modalConfirmHandler = null;
+        }
+
+        document.getElementById('modal-confirm-btn').addEventListener('click', () => {
+            if (modalConfirmHandler) {
+                const res = modalConfirmHandler(document.getElementById('modal-input').value);
+                if (res !== false) closeModal();
+            } else {
+                closeModal();
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const today = getTodayStr();
+            document.getElementById('bkm-tanggal').value = today;
+            document.getElementById('bhk-tanggal').value = today;
+            document.getElementById('rekap-tanggal').value = today;
+            onBkmJobChange();
+            onBhkJobChange();
+            loadStorage();
+            renderAll();
+        });
+    </script>
+</body>
+</html>
+```
